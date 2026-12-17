@@ -5,7 +5,7 @@
 
   const typeDescription = {
     Applet: "Interactive tools you can drag, adjust, and explore.",
-    Worksheet: "Practice problems, in both Standard and Blended/Honors versions.",
+    Worksheet: "Practice problems, in both Standard and Advanced versions.",
     LectureGuideNotes: "Written guides and notes covering key concepts.",
     LectureVideo: "Recorded walkthroughs of important topics."
   };
@@ -16,19 +16,21 @@
   const youtubeChannelUrl = "https://www.youtube.com/@profKyleKnee";
 
   // ---------- v17: sidebar copy for the Worksheets and Lecture Guides/Notes browse pages ----------
-  const worksheetsOrgText = "Worksheets are grouped by course and unit. Blended/Honors versions are marked with a badge and appear alongside the Standard version for the same section.";
-  const worksheetsUseText = "Worksheets are meant for independent practice after each section, with problems ranging from foundational to more challenging. Blended/Honors worksheets go a step further with deeper, more complex problems — these are intended for in-class group work under teacher supervision, rather than independent practice.";
+  const worksheetsOrgText = "Worksheets are grouped by course and unit. Use the Standard / Advanced switch to choose which set you see.";
+  const worksheetsUseText = "Worksheets are meant for independent practice after each section, with problems ranging from foundational to more challenging. Advanced (Blended/Honors) worksheets go a step further with deeper, more complex problems — these are intended for in-class group work under teacher supervision, rather than independent practice.";
   const guidesOrgText = "Lecture guides and notes are grouped by course and unit.";
   const guidesUseText = "The Lecture Guide is the skeleton version brought to class — theorems to notate rather than copy, problems to work through rather than read, diagrams to label as the lesson unfolds. It's the version taught from directly, marked up live so students can do the same on their own copy. The Lecture Notes are a completed version of that same guide, sometimes containing additional details beyond what's covered in class. The goal is to keep focus on understanding the ideas in the moment rather than transcribing — the guide provides structure during class, the notes provide the finished record.";
 
+  // v23: one sentence per course (was a blurb plus separate Topics and Who it's for lines), shown
+  // under the course title on its landing page and on its Course Materials directory card.
   const courseInfo = {
-    "Calculus I": { blurb: "First-semester calculus: limits, derivatives, and an introduction to integrals, with an emphasis on graphical and real-world interpretation.", topics: "Limits & continuity, derivative rules, related rates, optimization, intro to integration", audience: "Students starting calculus for the first time — no calculus background assumed." },
-    "Calculus II": { blurb: "Techniques of integration, sequences and series, and an introduction to parametric and polar curves.", topics: "Integration techniques, applications of integrals, sequences & series, parametric/polar", audience: "Students who've completed Calculus I or the equivalent." },
-    "Calculus III": { blurb: "Multivariable calculus — vectors, partial derivatives, multiple integrals, and vector calculus.", topics: "Vectors & 3D space, partial derivatives, multiple integrals, vector fields", audience: "Students who've completed Calculus II." },
-    "Precalculus": { blurb: "Foundational algebra and trigonometry needed before starting calculus.", topics: "Functions, polynomials, trig identities, exponential/log functions", audience: "Students preparing for Calculus I." },
-    "Statistics": { blurb: "Introductory statistics: descriptive stats, probability, and inferential methods.", topics: "Descriptive statistics, probability, distributions, hypothesis testing, confidence intervals", audience: "Students from any major needing an intro stats course." },
-    "Linear Algebra": { blurb: "Vectors, matrices, and linear transformations, with an eye toward applications.", topics: "Matrix operations, vector spaces, eigenvalues/eigenvectors, linear transformations", audience: "Students who've completed Calculus II or by instructor permission." },
-    "Discrete": { blurb: "Logic, proof techniques, and discrete structures used throughout computer science and mathematics.", topics: "Logic & proofs, set theory, combinatorics, graph theory basics", audience: "Math and CS students; no calculus required." },
+    "Calculus I": { blurb: "Limits, derivatives, related rates, optimization, and an introduction to integrals, with an emphasis on graphical and real-world interpretation." },
+    "Calculus II": { blurb: "Integration techniques and their applications, sequences and series, power series, and parametric and polar curves." },
+    "Calculus III": { blurb: "Multivariable calculus: vectors and 3D space, vector-valued functions, partial derivatives, multiple integrals, and vector calculus." },
+    "Precalculus": { blurb: "Functions, polynomials, exponential and logarithmic functions, and trigonometry: the algebra and trig needed before starting calculus." },
+    "Statistics": { blurb: "Introductory statistics: descriptive statistics, probability and distributions, confidence intervals, and hypothesis testing." },
+    "Linear Algebra": { blurb: "Matrix operations, vector spaces, linear transformations, and eigenvalues and eigenvectors, with an eye toward applications." },
+    "Discrete": { blurb: "Logic and proof techniques, set theory, combinatorics, and graph theory: the discrete structures used throughout computer science and mathematics." },
   };
 
   // ---------- course directory symbols: the same per-course glyph shorthand a student would
@@ -84,17 +86,14 @@
     }
     if (s.level === 'tier2') {
       if (s.entry !== 'course') return `/type/${s.type}`;
-      return `/course-materials/${slug(s.course)}` + (s.view === 'topic' ? '/topics' : '');
+      return `/course-materials/${slug(s.course)}` + (s.view === 'type' ? '/types' : '');
     }
-    if (s.level === 'unit') {
-      return `/course-materials/${slug(s.course)}/` + (s.unit === 'resources' ? 'resources' : `unit-${unitLabel(s.course, s.unit)}`);
-    }
+    if (s.level === 'section') return `/course-materials/${slug(s.course)}/section-${s.key}`;
     if (s.level === 'tier3') {
       let base = s.entry === 'course' ? `/course-materials/${slug(s.course)}/${s.type}` : `/type/${s.type}/${slug(s.course)}`;
       if (s.isolatedUnit) base += `/unit-${s.isolatedUnit}`;
       return base;
     }
-    if (s.level === 'detail') return `/item/${s.id}`;
     return '/';
   }
   function navigate(newState, push) {
@@ -134,7 +133,7 @@
   };
   // One delegated listener covers every file/playlist link and applet card, however they were rendered.
   document.addEventListener('click', function (e) {
-    const a = e.target.closest && e.target.closest('a.file-link, a.applet-card');
+    const a = e.target.closest && e.target.closest('a.file-link, a.sp-btn, a.applet-card');
     if (!a) return;
     const href = a.getAttribute('href');
     if (!href || href === '#') return;
@@ -248,30 +247,21 @@
     if (state.level === 'typeBrowse' && state.type === 'LectureVideo') { setCurrentNav('nav-videos'); return; }
     if (state.level === 'courseMaterials') { setCurrentNav('nav-coursematerials'); return; }
     if (['tier2', 'tier3'].includes(state.level) && state.entry === 'course') { setCurrentNav('nav-coursematerials'); return; }
-    if (state.level === 'unit' || state.level === 'detail') { setCurrentNav('nav-coursematerials'); return; }
+    if (state.level === 'section') { setCurrentNav('nav-coursematerials'); return; }
   }
 
   function goToCourseMaterials() { navigate({ level: 'courseMaterials' }); }
 
-  // ---------- v21: course landing page has two entry points, "by type" (the four tiles) and "by topic"
-  // (a unit list). The last choice is remembered per browser; it's only a convenience, so every
-  // read/write is wrapped and the page works the same without it. ----------
-  const LANDING_VIEW_KEY = 'cm-landing-view';
-  function savedLandingView() {
-    try { return localStorage.getItem(LANDING_VIEW_KEY) === 'topic' ? 'topic' : 'type'; } catch (e) { return 'type'; }
+  // ---------- v23: a course's landing page opens on "Browse by topic" (the unit accordions) every
+  // time — it's the page a Blackboard link points at, so it no longer remembers the last choice.
+  // "Browse by type" (the four type tiles) lives at .../types. openUnit/openGroup say which unit
+  // accordion, and which split-section group inside it, is open. ----------
+  function enterCourse(course, openUnit, openGroup) {
+    navigate({ level: 'tier2', entry: 'course', course, view: 'topic', openUnit: openUnit || null, openGroup: openGroup || null });
   }
-  function enterCourse(course) { navigate({ level: 'tier2', entry: 'course', course, view: savedLandingView() }); }
-  function setLandingView(view) {
-    try { localStorage.setItem(LANDING_VIEW_KEY, view); } catch (e) { /* ignore */ }
-    navigate(Object.assign({}, state, { view }));
-  }
-  function openUnit(course, unit) {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    navigate({ level: 'unit', course, unit });
-  }
-  function jumpToSection(id) {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Called by the sliding toggle once its thumb has finished moving (see pickSeg).
+  function setLandingView(k) {
+    navigate({ level: 'tier2', entry: 'course', course: state.course, view: k ? 'type' : 'topic' });
   }
 
   // ---------- v17: all four material types now open the same course-carousel browse page ----------
@@ -284,22 +274,26 @@
     navigate({ level: 'tier3', entry, course: courseVal, type: typeVal, isolatedUnit: null, subtypeFilter: null });
   }
 
-  function isolateUnit(u) {
-    navigate(Object.assign({}, state, { isolatedUnit: u }));
+  // ---------- v23: worksheet Standard / Blended/Honors switch on a course's Worksheets page. Called by
+  // the sliding toggle once its thumb has finished moving; the same path re-renders in place, so
+  // open unit sections stay open. ----------
+  function setSubtypeFilter(k) {
+    navigate(Object.assign({}, state, { subtypeFilter: k ? 'Blended' : 'Standard' }));
   }
 
-  // ---------- Worksheet Standard/Blended filter — same chip-row pattern as the unit jump row,
-  // stacked above it since it's a broader "which kind of worksheet" filter rather than a scoping
-  // control. Left independent of isolateUnit so both filters can combine (e.g. Unit 3 + Blended). ----------
-  function setSubtypeFilter(v) {
-    navigate(Object.assign({}, state, { subtypeFilter: v }));
-  }
-
+  // v23: there's no item detail page anymore. An item opens the section page it belongs to, with
+  // its card highlighted; applets still launch directly.
   function openDetail(id) {
     const item = items.find(i => i.id === id);
-    if (item && item.type === 'Applet') { launchApplet(id); return; }
+    if (!item) return;
+    if (item.type === 'Applet') { launchApplet(id); return; }
+    const key = itemHomeKey(item);
+    if (!key) { enterCourse(item.course); return; }
+    openSection(item.course, key, id);
+  }
+  function openSection(course, key, highlight) {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    navigate({ level: 'detail', id });
+    navigate({ level: 'section', course, key, highlight: highlight || null });
   }
 
   // ---------- v17: placeholder URLs (still just '#' throughout the dummy dataset) no longer
@@ -310,8 +304,6 @@
     if (!item.launchUrl || item.launchUrl === '#') return; // no-op: applet not yet linked
     window.location.href = item.launchUrl; // same tab, so the browser back button returns here
   }
-
-  const wordIconSVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5l1.2 5 1.3-4 1.3 4 1.2-5"/></svg>`;
 
   // Renders a file/playlist link. Real URLs render as a normal working link.
   // Placeholder URLs ('#' or empty) render as a grayed-out, inert control with a tooltip
@@ -326,36 +318,10 @@
       </span>`;
     }
     const targetAttr = opts.download ? ' download' : (opts.newTab ? ` target="_blank" rel="noopener"` : '');
-    return `<a class="file-link${opts.word ? ' word' : ''}" href="${url}"${targetAttr}>${opts.word ? wordIconSVG : ''}${label}</a>`;
-  }
-
-  // Word twin of a linked PDF: same path with a .docx extension (see noWordFiles in js/data.js).
-  // Returns '' when the item has no PDF to pair with, so callers can skip the label entirely;
-  // returns '#' for a PDF with no Word sibling, which fileLinkHTML() renders as a disabled pill.
-  function wordLinkHTML(pdfUrl, label) {
-    if (!pdfUrl || pdfUrl === '#' || !/\.pdf$/i.test(pdfUrl)) return '';
-    const url = noWordFiles.includes(pdfUrl) ? '#' : pdfUrl.replace(/\.pdf$/i, '.docx');
-    return fileLinkHTML(url, label, { download: true, word: true, tooltip: 'Word version not available' });
-  }
-
-  function relatedItems(item) {
-    const targetSections = item.sections || [];
-    return items.filter(i => {
-      if (i.id === item.id) return false;
-      if (i.course !== item.course) return false;
-      const iSections = i.sections || [];
-      return iSections.some(s => targetSections.includes(s));
-    });
+    return `<a class="file-link" href="${url}"${targetAttr}>${label}</a>`;
   }
 
   function slug(course) { return course.replace(/\s+/g, ''); }
-  function jumpTo(course) {
-    const el = document.getElementById('grp-' + slug(course));
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  function jumpRowHTML(courseList) {
-    return `<div class="jump-row">${courseList.map(c => `<span class="jump-link" onclick="jumpTo('${c}')">${c}</span>`).join('')}</div>`;
-  }
 
   // ---------- v18: shared title-block markup for single-material-type pages (typeBrowse + tier3).
   // Applets (no sidebar) keeps a one-line tagline here; the other three drop it since their sidebar
@@ -398,9 +364,9 @@
   function setPageHeader(html) {
     const el = document.getElementById('page-header');
     if (!html) { el.innerHTML = ''; lastHeaderPath = null; lastHeaderHTML = ''; return; }
-    // The course landing page's Browse by type / Browse by topic toggle only adds or drops a
-    // trailing /topics, and the title area is the same either way, so it counts as the same page.
-    const path = statePath(state).replace(/\/topics$/, '');
+    // The course landing page's Browse by topic / Browse by type toggle only adds or drops a
+    // trailing /types, and the title area is the same either way, so it counts as the same page.
+    const path = statePath(state).replace(/\/types$/, '');
     if (path === lastHeaderPath) {
       if (html !== lastHeaderHTML) { el.innerHTML = html; lastHeaderHTML = html; }  // changed content, no replay
       return;
@@ -523,19 +489,16 @@
         parts.push(`<span class="sep">/</span><span class="current-crumb">Unit ${unitLabel(state.course, state.isolatedUnit)}</span>`);
       }
     }
-    if (state.level === 'unit') {
+    // A section page's unit crumb goes back to the course page with that unit (and the section's
+    // group, if it's a split section) already open.
+    if (state.level === 'section') {
+      const page = sectionPage(state.course, state.key);
       parts.push(`<span class="sep">/</span><span class="crumb" onclick="goToCourseMaterials()">Course Materials</span>`);
-      parts.push(`<span class="sep">/</span><span class="crumb" onclick="navigate({ level: 'tier2', entry: 'course', course: '${state.course}', view: 'topic' })">${state.course}</span>`);
-      parts.push(`<span class="sep">/</span><span class="current-crumb">${state.unit === 'resources' ? 'Resources' : 'Unit ' + unitLabel(state.course, state.unit)}</span>`);
-    }
-    if (state.level === 'detail') {
-      const item = items.find(i => i.id === state.id);
-      if (item) {
-        parts.push(`<span class="sep">/</span><span class="crumb" onclick="goToCourseMaterials()">Course Materials</span>`);
-        parts.push(`<span class="sep">/</span><span class="crumb" onclick="enterCourse('${item.course}')">${item.course}</span>`);
-        parts.push(`<span class="sep">/</span><span class="crumb" onclick="openTier3('course','${item.course}','${item.type}')">${typeLabel[item.type]}</span>`);
-        parts.push(`<span class="sep">/</span><span class="current-crumb">${item.title}</span>`);
+      parts.push(`<span class="sep">/</span><span class="crumb" onclick="enterCourse('${state.course}')">${state.course}</span>`);
+      if (page && page.unit !== 'resources') {
+        parts.push(`<span class="sep">/</span><span class="crumb" onclick="enterCourse('${state.course}','${page.unit}','${page.group || ''}')">Unit ${unitLabel(state.course, page.unit)}</span>`);
       }
+      parts.push(`<span class="sep">/</span><span class="current-crumb">${page ? pageShortLabel(page) : ''}</span>`);
     }
     return `<div class="breadcrumb">${parts.join('')}</div>`;
   }
@@ -1834,21 +1797,10 @@
       <div class="item-tag">${i.course}</div>
       <div>
         <span class="filetype-badge">${fileTypeLabel[i.type]}</span>
-        ${i.subtype === 'Blended' ? `<span class="item-pill">Blended/Honors</span>` : ''}
+        ${i.subtype === 'Blended' ? `<span class="item-pill">Advanced</span>` : ''}
         ${i.inProgress ? `<span class="item-pill in-progress-pill">In Progress</span>` : ''}
         ${recentBadgeHTML(i.updated)}
       </div>
-    </div>`;
-  }
-
-  // Kept as full tiles (type icon only, no course badge) rather than rows — the course name
-  // stays in the text so these can later link out to material from other courses on the same
-  // section without looking like they belong to the current course.
-  function relatedRowHTML(i) {
-    return `<div class="related-tile" onclick="openDetail('${i.id}')">
-      <div class="icon-badge">${typeIconSVG[i.type]}</div>
-      <div class="rt-title">${i.title}</div>
-      <div class="rt-meta">${i.course} · ${typeLabel[i.type]}${i.subtype === 'Blended' ? ' · Blended/Honors' : ''}</div>
     </div>`;
   }
 
@@ -1895,47 +1847,33 @@
     if (state.level === 'typeBrowse' || state.level === 'tier3') {
       const courseForDownload = state.level === 'tier3' ? state.course : null;
       card.innerHTML = sidebarContentForType(state.type, courseForDownload);
-    } else if (state.level === 'tier2' && state.entry === 'course') {
+    } else if ((state.level === 'tier2' && state.entry === 'course') || state.level === 'section') {
       card.innerHTML = courseDownloadSidebarHTML(state.course);
-    } else if (state.level === 'unit') {
-      const bands = unitBands(state.course, state.unit);
-      const jumpHTML = bands.length > 1 ? `<div class="unit-jump">
-        <div class="unit-jump-label">Jump to section</div>
-        ${bands.map(b => `<a class="unit-jump-link" onclick="jumpToSection('${b.id}')">${b.num ? `<b>${b.num}</b>` : ''}${b.title}</a>`).join('')}
-      </div>` : '';
-      card.innerHTML = courseDownloadSidebarHTML(state.course) + jumpHTML;
     }
   }
 
-  // ---------- v21: unit pages (browse-by-topic). One band per section, every material type mixed together
-  // inside it, in the same tile style for all four types. Each tile opens the existing item detail
-  // page, which already bundles everything else filed under that section. ----------
+  // ---------- v23: section pages. Every textbook section a course has material for gets one page
+  // (#/course-materials/<course>/section-<key>) listing everything filed under it, split into Learn
+  // (guides, videos, applets) and Practice (worksheets). They replace both the old unit pages and the
+  // old per-item detail pages. The course landing page lists them inside one accordion per unit. ----------
 
-  // Sub-sections (5.2.1, 5.2.2) collapse into their parent band (5.2); a section with no sub-sections
-  // keys as itself, and the placeholder "X.0" section (Skills Checks) keeps its own band.
-  function bandKeyOfSection(s) {
-    const p = s.split('.');
-    return p.length > 2 ? p.slice(0, 2).join('.') : s;
-  }
+  // Split sections (5.2.1, 5.2.2, ...) stay separate pages but sit under one clickable group row on the
+  // course page. The group's name comes from here, keyed by the parent section number. The section
+  // numbers themselves are never renamed, since the YouTube videos use them.
+  const groupTitles = {
+    'Calculus I': { '2.3': 'Computing Limits', '2.4': 'Continuity', '3.3': 'Basic Rules of Differentiation', '5.2': 'The Definite Integral', '5.3': 'The Fundamental Theorem of Calculus', '5.5': 'Integration by Substitution' },
+    'Calculus II': { '3.1': 'Sequences', '3.4': 'Integral Test & p-Series Test', '5.3': 'Calculus with Polar Curves', '5.4': 'Conic Sections' },
+    'Calculus III': { '4.6': 'Triple Integrals in Cylindrical & Spherical Coordinates', '5.2': 'Line Integrals' },
+  };
+
   // Same chapter -> unit mapping unitOf() uses, but for one section string, so an item that lists
-  // sections in more than one place ("4.2 & 4.4", or an applet covering 5.2 and 5.3.2) can be
-  // checked section by section.
+  // sections in more than one place can be placed section by section.
   function unitOfSection(course, s) {
     const chapter = s.split('.')[0] || '0';
     const merge = unitMergeOverrides[course];
     return (merge && merge[chapter]) || chapter;
   }
-  // The unit page's band keys an item belongs under: one per distinct section it lists that falls in
-  // this unit, so a multi-section worksheet or applet shows up in every band it covers.
-  function itemBandKeysInUnit(item, unit) {
-    return [...new Set((item.sections || [])
-      .filter(s => unitOfSection(item.course, s) === unit)
-      .map(bandKeyOfSection))];
-  }
-  function itemsInUnit(course, unit) {
-    return items.filter(i => i.course === course && !i.resource && itemBandKeysInUnit(i, unit).length);
-  }
-  function bandKeyCompare(a, b) {
+  function sectionKeyCompare(a, b) {
     const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
     for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
       const d = (pa[i] || 0) - (pb[i] || 0);
@@ -1943,115 +1881,409 @@
     }
     return 0;
   }
-  // A band's title: an item that spans several sub-sections of this one band (a 5.2.1 & 5.2.2
-  // worksheet) already carries the joined label ("Line Integrals & Work Integrals"), so prefer it.
-  // Otherwise take the label most items agree on — Blended worksheets sometimes use their own
-  // wording, and an item spanning two *different* sections (4.2 & 4.4) would name the wrong one.
-  // Ties go to the earliest item, which is a Lecture Guide since bands sort guides first.
-  // Applets have no sectionLabel and are ignored here.
-  function bandTitleOf(bandItems, key) {
-    const spanning = bandItems.find(i => i.sectionLabel && (i.sections || []).length > 1
-      && i.sections.every(s => s.split('.').slice(0, 2).join('.') === key));
-    if (spanning) return spanning.sectionLabel;
+  // 5.2.1 -> 5.2; a two-part section has no parent.
+  function parentKeyOf(s) {
+    const p = s.split('.');
+    return p.length > 2 ? p.slice(0, 2).join('.') : null;
+  }
+  // X.0 is the sort-first placeholder for a unit's Skills Check and X.999 the sort-last one for its
+  // review packet: real pages, but with no section number to show.
+  function isUnnumberedKey(s) {
+    const minor = s.split('.')[1];
+    return minor === '0' || minor === '999';
+  }
+  function isSkillsCheckKey(s) { return s.split('.')[1] === '0'; }
+  // The label most of these items agree on, skipping ones that span several sections (their label
+  // names all of them). Ties go to the earliest item.
+  function commonLabel(list) {
     const counts = new Map();
-    bandItems.forEach(i => { if (i.sectionLabel) counts.set(i.sectionLabel, (counts.get(i.sectionLabel) || 0) + 1); });
+    list.forEach(i => { if (i.sectionLabel && (i.sections || []).length === 1) counts.set(i.sectionLabel, (counts.get(i.sectionLabel) || 0) + 1); });
     let best = '', bestN = 0;
     counts.forEach((n, label) => { if (n > bestN) { best = label; bestN = n; } });
     return best;
   }
-  const unitBandTypeRank = { LectureGuideNotes: 0, Worksheet: 1, LectureVideo: 2, Applet: 3 };
-  function unitBandItemCompare(a, b) {
-    return (unitBandTypeRank[a.type] - unitBandTypeRank[b.type])
-      || sectionCompare(a, b)
-      || ((a.subtype === 'Blended') - (b.subtype === 'Blended'));
-  }
-  // Returns [{ id, key, num, title, items }] for one unit, or a single un-numbered "Resources" band.
-  function unitBands(course, unit) {
-    const courseItems = items.filter(i => i.course === course);
-    if (unit === 'resources') {
-      const res = courseItems.filter(i => i.resource).sort(unitBandItemCompare);
-      return res.length ? [{ id: 'sec-resources', key: 'resources', num: '', title: 'Review packets & reference sheets', items: res }] : [];
-    }
+
+  // Builds (once per course) the list of section pages and what goes on each:
+  //   pages     every page in course order: { key, num, title, unit, group, items }
+  //   byKey     page lookup by key ('resources' included when the course has resource items)
+  //   groups    split-section groups by parent key: { key, title, unit, pages }
+  //   itemPages item id -> the page keys it appears on (first one is where openDetail() sends it)
+  const sectionModelCache = {};
+  function sectionModel(course) {
+    if (sectionModelCache[course]) return sectionModelCache[course];
+    const courseItems = items.filter(i => i.course === course && !i.resource);
+    const allKeys = [...new Set(courseItems.flatMap(i => i.sections || []))];
+    const hasParts = new Set(allKeys.map(parentKeyOf).filter(Boolean));
+    // A parent section with parts (5.5 over 5.5.1/5.5.2) is normally just a heading: its few items
+    // (a worksheet covering all of 5.5) appear on every part's page instead. It gets a page of its
+    // own only when it has its own Lecture Guide (Calc II's 5.4 Summary).
+    const isPageKey = k => !hasParts.has(k) || courseItems.some(i => i.type === 'LectureGuideNotes' && i.sections.includes(k));
+    const pageKeys = allKeys.filter(isPageKey).sort(sectionKeyCompare);
+    const partsOf = k => pageKeys.filter(p => parentKeyOf(p) === k);
     const byKey = {};
-    itemsInUnit(course, unit).forEach(i => {
-      itemBandKeysInUnit(i, unit).forEach(k => { (byKey[k] = byKey[k] || []).push(i); });
+    const pages = pageKeys.map(key => (byKey[key] = {
+      key, num: isUnnumberedKey(key) ? '' : key, unit: unitOfSection(course, key),
+      group: parentKeyOf(key) || (hasParts.has(key) ? key : null), items: []
+    }));
+    const itemPages = {};
+    courseItems.forEach(i => {
+      const keys = [...new Set((i.sections || []).flatMap(s => byKey[s] ? [s] : partsOf(s)))];
+      itemPages[i.id] = keys;
+      keys.forEach(k => byKey[k].items.push(i));
     });
-    return Object.keys(byKey).sort(bandKeyCompare).map(key => {
-      const bandItems = byKey[key].sort(unitBandItemCompare);
-      const isSkillCheck = key.split('.')[1] === '0';
-      // X.999 is the sort-last placeholder for a unit's review/exam-practice packet: no section number to show.
-      const isUnnumbered = isSkillCheck || key.split('.')[1] === '999';
-      return { id: 'sec-' + key.replace(/\./g, '-'), key, num: isUnnumbered ? '' : key, title: bandTitleOf(bandItems, key) || (isSkillCheck ? 'Skills Check' : ''), items: bandItems };
+    // A page's title is its own Lecture Guide's label when it has one (those are the cleanest), else
+    // whatever label its other items agree on.
+    pages.forEach(p => {
+      const own = p.items.filter(i => i.sections.includes(p.key));
+      const guide = own.find(i => i.type === 'LectureGuideNotes' && i.sections.length === 1 && i.sectionLabel);
+      p.title = (guide && guide.sectionLabel) || commonLabel(own) || commonLabel(p.items) || (isSkillsCheckKey(p.key) ? 'Skills Check' : p.key);
     });
+    const groups = {};
+    pages.forEach(p => {
+      if (!p.group) return;
+      (groups[p.group] = groups[p.group] || { key: p.group, unit: p.unit, pages: [] }).pages.push(p);
+    });
+    Object.values(groups).forEach(g => {
+      g.title = (groupTitles[course] && groupTitles[course][g.key])
+        || commonLabel(courseItems.filter(i => i.sections.includes(g.key))) || g.pages[0].title;
+    });
+    const res = items.filter(i => i.course === course && i.resource);
+    if (res.length) {
+      byKey.resources = { key: 'resources', num: '', unit: 'resources', group: null, title: 'Resources', items: res };
+      res.forEach(i => { itemPages[i.id] = ['resources']; });
+    }
+    return (sectionModelCache[course] = { pages, byKey, groups, itemPages });
+  }
+  function sectionPage(course, key) { return sectionModel(course).byKey[key] || null; }
+  function itemHomeKey(item) {
+    const keys = sectionModel(item.course).itemPages[item.id];
+    return keys && keys.length ? keys[0] : null;
+  }
+  function pageShortLabel(p) { return p.num || p.title; }
+  function sectionHref(course, key) { return '#' + statePath({ level: 'section', course, key }); }
+
+  // "Also covers 5.2.3" / "Covers all of 5.2 and 5.3": shown on a card whose item spans more than
+  // the page it's on. A parent section that has no page of its own reads as "all of 5.5".
+  function coverNote(item, page, model) {
+    const secs = item.sections || [];
+    if (page.key === 'resources' || (secs.length === 1 && secs[0] === page.key)) return '';
+    const list = arr => arr.length <= 2 ? arr.join(' and ') : arr.slice(0, -1).join(', ') + ', and ' + arr[arr.length - 1];
+    if (secs.includes(page.key)) return 'Also covers ' + list(secs.filter(s => s !== page.key).map(s => model.byKey[s] ? s : 'all of ' + s));
+    return 'Covers all of ' + list(secs);
   }
 
-  function unitItemTileHTML(i, color) {
-    return `<div class="unit-item" style="--unit-color:${color};" onclick="openDetail('${i.id}')">
-      <div class="ui-row"><div class="ui-icon">${typeIconSVG[i.type]}</div><div class="ui-type">${typeLabel[i.type]}</div></div>
-      <div class="ui-title">${i.title}</div>
-      <div>
-        ${i.subtype === 'Blended' ? `<span class="item-pill">Blended/Honors</span>` : ''}
-        ${i.inProgress ? `<span class="item-pill in-progress-pill">In Progress</span>` : ''}
-        ${recentBadgeHTML(i.updated)}
+  // ---------- v23: sliding two-way toggle (Browse by topic/type, PDF/Word, Standard/Blended). Same
+  // motion as the applets' toggles: a white thumb sliding over a soft track (see .seg in
+  // css/styles.css). pickSeg moves the thumb first; a handler that re-renders the page waits for the
+  // slide to finish, since re-rendering would replace the toggle mid-animation. ----------
+  const SEG_SLIDE_MS = 320;  // matches .seg-thumb's transition in css/styles.css
+  function segHTML(labels, active, handler, cls) {
+    return `<div class="seg${cls ? ' ' + cls : ''}" data-i="${active}" role="group">
+      <span class="seg-thumb"></span>${labels.map((l, k) => `<button type="button" aria-pressed="${k === active}" onclick="pickSeg(this, ${k}, '${handler}')">${l}</button>`).join('')}
+    </div>`;
+  }
+  function pickSeg(btn, k, handler) {
+    const seg = btn.closest('.seg');
+    if (seg.dataset.i === String(k)) return;
+    seg.dataset.i = k;
+    seg.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+    if (handler === 'setFileFormat') setFileFormat(k);   // swaps buttons in place, no re-render
+    else setTimeout(() => window[handler](k), SEG_SLIDE_MS);
+  }
+
+  // ---------- v23: file buttons. One PDF/Word switch per page decides what every Guide/Notes/
+  // Worksheet/Solutions button opens, so a card never needs more than two buttons. PDFs open in a
+  // new tab; Word files download (their .docx twin sits next to the PDF — see noWordFiles in
+  // js/data.js). The choice is remembered per browser, as a convenience only. ----------
+  const FILE_FORMAT_KEY = 'cm-file-format';
+  let fileFormat = 'pdf';
+  try { if (localStorage.getItem(FILE_FORMAT_KEY) === 'word') fileFormat = 'word'; } catch (e) { /* ignore */ }
+  const pdfIconSVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>`;
+  const wordBtnIconSVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M8.5 11l1.5 6 2-4.5 2 4.5 1.5-6"/></svg>`;
+  const playIconSVG = `<svg class="fill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`;
+  const openIconSVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`;
+  function disabledBtnHTML(pdf, label, icon, tip) {
+    return `<span class="tooltip-wrap" data-pdf="${pdf || ''}" data-label="${label}"><span class="sp-btn disabled" aria-disabled="true">${icon}${label}</span><span class="tooltip-bubble">${tip}</span></span>`;
+  }
+  function fileBtnHTML(pdf, label) {
+    if (!pdf || pdf === '#') return disabledBtnHTML(pdf, label, pdfIconSVG, 'File not yet uploaded');
+    if (fileFormat === 'word') {
+      if (!/\.pdf$/i.test(pdf) || noWordFiles.includes(pdf)) return disabledBtnHTML(pdf, label, wordBtnIconSVG, 'Word version not available');
+      return `<a class="sp-btn" data-pdf="${pdf}" data-label="${label}" href="${pdf.replace(/\.pdf$/i, '.docx')}" download>${wordBtnIconSVG}${label}</a>`;
+    }
+    return `<a class="sp-btn" data-pdf="${pdf}" data-label="${label}" href="${pdf}" target="_blank" rel="noopener">${pdfIconSVG}${label}</a>`;
+  }
+  function setFileFormat(k) {
+    fileFormat = k ? 'word' : 'pdf';
+    try { localStorage.setItem(FILE_FORMAT_KEY, fileFormat); } catch (e) { /* ignore */ }
+    document.querySelectorAll('#page [data-pdf]').forEach(el => { el.outerHTML = fileBtnHTML(el.dataset.pdf, el.dataset.label); });
+  }
+  function fileFormatToggleHTML() {
+    return segHTML(['PDF', 'Word'], fileFormat === 'word' ? 1 : 0, 'setFileFormat', 'seg-sm');
+  }
+
+  // Playlist size, from videoCount/videoSeconds in js/data.js (counted off the YouTube playlists).
+  function runtimeText(sec) {
+    const m = Math.round(sec / 60);
+    return m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ' ' + (m % 60) + ' min' : ''}`;
+  }
+  function videoMetaText(i) {
+    if (!i.videoCount) return '';
+    return `${i.videoCount} video${i.videoCount === 1 ? '' : 's'}${i.videoSeconds ? ' · ' + runtimeText(i.videoSeconds) : ''}`;
+  }
+
+  // At most two buttons per item. A Guide/Notes item with only one file (some resource sheets) gets
+  // a single "Open" button; a Skills Check's pair is a practice set and its solutions.
+  function itemButtonsHTML(i) {
+    if (i.type === 'Worksheet') {
+      return fileBtnHTML(i.worksheetFile, 'Worksheet') + (i.hasSolutions !== false ? fileBtnHTML(i.solutionsFile, 'Solutions') : '');
+    }
+    if (i.type === 'LectureGuideNotes') {
+      const files = [i.guideFile, i.notesFile].filter(Boolean);
+      if (files.length === 1) return fileBtnHTML(files[0], 'Open');
+      const skills = isSkillsCheckKey((i.sections || [''])[0]);
+      return fileBtnHTML(i.guideFile, skills ? 'Practice' : 'Guide') + fileBtnHTML(i.notesFile, skills ? 'Solutions' : 'Notes');
+    }
+    if (i.type === 'LectureVideo') {
+      if (i.inProgress || !i.playlistUrl || i.playlistUrl === '#') return '';
+      return `<a class="sp-btn" href="${i.playlistUrl}" target="_blank" rel="noopener">${playIconSVG}Watch playlist</a>`;
+    }
+    if (i.type === 'Applet') {
+      if (!i.launchUrl || i.launchUrl === '#') return '';
+      return `<a class="sp-btn" href="${i.launchUrl}">${openIconSVG}Open applet</a>`;
+    }
+    return '';
+  }
+  const cardTypeName = { LectureGuideNotes: 'Lecture Guide/Notes', LectureVideo: 'Lecture Videos', Worksheet: 'Worksheet', Applet: 'Applet' };
+  // List rows on the type pages show the section's topic, not the full catalog title ("2.2 Limits ...
+  // — Lecture Videos"): the type and section number are already on screen. Applets and course-wide
+  // resources keep their own titles.
+  function itemShortTitle(i) {
+    return (i.type === 'Applet' || i.resource) ? resourceTitle(i) : (i.sectionLabel || i.title);
+  }
+  // A resource's catalog title ends in "(Advanced)" for Blended ones; the Blended/Honors tag shown
+  // beside it already says so.
+  function resourceTitle(i) { return i.title.replace(/ \(Advanced\)$/, ''); }
+  function itemPillsHTML(i, showSubtype) {
+    return (showSubtype && i.subtype === 'Blended' ? ` <span class="item-pill">Blended/Honors</span>` : '')
+      + (i.inProgress ? ` <span class="item-pill in-progress-pill">In Progress</span>` : '')
+      + (i.underConstruction ? ` <span class="item-pill in-progress-pill">Under Construction</span>` : '')
+      + (isRecentlyUpdated(i.updated) ? ' ' + recentBadgeHTML(i.updated) : '');
+  }
+
+  // ---------- v23: section-page cards carry a label instead of a title. The page header already
+  // names the section, so repeating it on every card was clutter. Worksheets are labeled by what
+  // they're for:
+  //   Standard  the section's own worksheet. A section with no worksheet of its own (2.3.2, 5.4.1-3,
+  //             ...) gets its combined one here instead, with an "Also covers" note.
+  //   Summary   a Standard worksheet spanning more than this section, on a section that also has its
+  //             own (Calc I's 5.5 Substitution sheet on 5.5.1).
+  //   Advanced  every Blended/Honors worksheet (subtype 'Blended').
+  // A Skills Check's practice set is Practice too. Titles stay only where nothing else would say what
+  // the card is: applet names, and the items on a course's Resources page. ----------
+  function practiceKind(i, page) {
+    if (i.subtype === 'Blended') return 'advanced';
+    if (i.type !== 'Worksheet' || page.key === 'resources') return 'standard';
+    const onlyHere = i.sections.length === 1 && i.sections[0] === page.key;
+    const hasOwn = page.items.some(w => w.type === 'Worksheet' && w.subtype !== 'Blended' && w.sections.length === 1 && w.sections[0] === page.key);
+    return (onlyHere || !hasOwn) ? 'standard' : 'summary';
+  }
+  const practiceKindRank = { standard: 0, summary: 1, advanced: 2 };
+  const practiceKindLabel = { standard: 'Standard worksheet', summary: 'Summary worksheet', advanced: 'Advanced worksheet' };
+  function isSkillsCheckItem(i) { return i.type === 'LectureGuideNotes' && isSkillsCheckKey((i.sections || [''])[0]); }
+  function isPracticeItem(i) { return i.type === 'Worksheet' || isSkillsCheckItem(i); }
+  function cardLabelOf(i, page) {
+    if (page.key === 'resources' || i.type === 'Applet') return resourceTitle(i);
+    if (isSkillsCheckItem(i)) return 'Skills Check practice';
+    if (i.type === 'Worksheet') return practiceKindLabel[practiceKind(i, page)];
+    if (i.type === 'LectureGuideNotes') return 'Guide & Notes';
+    return 'Videos';
+  }
+  function sectionCardHTML(i, page, model) {
+    const notes = [
+      page.key === 'resources' ? cardTypeName[i.type] : (i.type === 'Applet' ? 'Applet' : ''),
+      i.type === 'LectureVideo' ? videoMetaText(i) : '',
+      coverNote(i, page, model)
+    ].filter(Boolean);
+    const btns = itemButtonsHTML(i);
+    return `<div class="sp-card" id="card-${i.id}">
+      <div class="sp-card-head">
+        <span class="sp-type-icon" title="${cardTypeName[i.type]}">${typeIconSVG[i.type]}</span>
+        <div class="sp-card-text">
+          <div class="sp-label">${cardLabelOf(i, page)}${itemPillsHTML(i, true)}</div>
+          ${notes.map(t => `<div class="sp-note">${t}</div>`).join('')}
+        </div>
       </div>
+      ${btns ? `<div class="sp-btns">${btns}</div>` : ''}
     </div>`;
   }
 
-  function unitPageHTML(course, unit) {
-    const bands = unitBands(course, unit);
-    const isRes = unit === 'resources';
-    const color = isRes ? 'var(--border)' : (unitColorMap(courseUnitKeys(course))[unit] || 'var(--accent-2)');
-    const title = isRes ? 'Resources' : unitTitle(course, unit);
-    const eyebrow = `${course}${isRes ? '' : ' · Unit ' + unitLabel(course, unit)}`;
-    const bandsHTML = bands.map(b => `
-      <section class="unit-band" id="${b.id}">
-        <div class="unit-band-head">
-          ${b.num ? `<span class="unit-band-num">${b.num}</span>` : ''}
-          <span class="unit-band-title">${b.title}</span>
-          <span class="unit-band-count">${b.items.length} item${b.items.length === 1 ? '' : 's'}</span>
-        </div>
-        <div class="unit-items">${b.items.map(i => unitItemTileHTML(i, color)).join('')}</div>
-      </section>`).join('');
+  // Learn: guide, videos, applets. Practice: Standard, then Summary, then Advanced; within a kind,
+  // items filed under this exact section come before ones that only reach it by covering its whole
+  // parent ("Covers all of 5.2 and 5.3").
+  const sectionTypeRank = { LectureGuideNotes: 0, LectureVideo: 1, Applet: 2, Worksheet: 3 };
+  function sectionItemCompare(a, b) {
+    return (sectionTypeRank[a.type] - sectionTypeRank[b.type])
+      || ((a.subtype === 'Blended') - (b.subtype === 'Blended'))
+      || (((a.sections || []).length > 1) - ((b.sections || []).length > 1))
+      || sectionCompare(a, b);
+  }
+  // Previous/next run through every section page of the course in order, across units. On desktop
+  // they're small pills in the section header; on phones a slim bar sticks to the bottom of the
+  // screen instead (see .pn-bar in css/styles.css).
+  function pnLinkHTML(course, p, dir) {
+    if (!p) return '<span class="pn-empty"></span>';
+    return `<a class="pn-link" href="${sectionHref(course, p.key)}" onclick="openSection('${course}','${p.key}'); return false;" title="${p.title}">${dir < 0 ? chevronLeftSVG : ''}<span>${pageShortLabel(p)}</span>${dir > 0 ? chevronRightSVG : ''}</a>`;
+  }
+  function sectionPageHTML(course, key) {
+    const model = sectionModel(course);
+    const page = model.byKey[key];
+    const direct = i => (i.sections || []).includes(key) ? 0 : 1;
+    const learn = page.items.filter(i => !isPracticeItem(i)).sort(sectionItemCompare);
+    const practice = page.items.filter(isPracticeItem).sort((a, b) =>
+      (practiceKindRank[practiceKind(a, page)] - practiceKindRank[practiceKind(b, page)]) || (direct(a) - direct(b)) || sectionItemCompare(a, b));
+    const isRes = page.unit === 'resources';
+    const color = isRes ? 'var(--border)' : unitColorMap(courseUnitKeys(course))[page.unit];
+    const group = page.group ? model.groups[page.group] : null;
+    const split = group && group.pages.length > 1;
+    const eyebrow = isRes ? `${course} · Course-wide`
+      : (split ? `Unit ${unitLabel(course, page.unit)} · ${group.key} ${group.title}` : `Unit ${unitLabel(course, page.unit)} · ${unitTitle(course, page.unit)}`);
+    const idx = model.pages.indexOf(page);
+    const prev = idx > 0 ? model.pages[idx - 1] : null;
+    const next = idx >= 0 && idx < model.pages.length - 1 ? model.pages[idx + 1] : null;
+    const hasFiles = page.items.some(i => i.type === 'Worksheet' || i.type === 'LectureGuideNotes');
+    const column = (label, arr) => arr.length ? `<section class="sp-col">
+        <div class="sp-group-label">${label}</div>
+        <div class="sp-cards">${arr.map(i => sectionCardHTML(i, page, model)).join('')}</div>
+      </section>` : '';
+    // On wide screens Learn and Practice sit side by side, each getting width in proportion to how
+    // many cards it holds (--sp-cols, read by .sp-body.sp-split in css/styles.css); narrower screens
+    // stack them.
+    const both = learn.length && practice.length;
+    const colsStyle = both ? ` style="--sp-cols: minmax(0, ${learn.length}fr) minmax(0, ${practice.length}fr);"` : '';
+    const mid = split ? `${page.num || group.key} · part ${group.pages.indexOf(page) + 1} of ${group.pages.length}` : (isRes ? 'Resources' : `Unit ${unitLabel(course, page.unit)}`);
     return `
-      <div class="unit-head" style="--unit-color:${color};">
-        <div class="unit-eyebrow">${eyebrow}</div>
-        <div class="unit-title">${title || (isRes ? 'Resources' : 'Unit ' + unitLabel(course, unit))}</div>
+      <div class="sp-head" style="--unit-color:${color};">
+        <div class="sp-head-top">
+          <div class="sp-head-text">
+            <div class="sp-eyebrow">${eyebrow}</div>
+            <h1 class="sp-title">${page.num ? `<span class="sp-num">${page.num}</span>` : ''}${page.title}</h1>
+          </div>
+          ${isRes ? '' : `<div class="pn-pills">${prev ? pnLinkHTML(course, prev, -1) : ''}${next ? pnLinkHTML(course, next, 1) : ''}</div>`}
+        </div>
+        ${hasFiles ? `<div class="sp-fmt"><span>Open files as</span>${fileFormatToggleHTML()}</div>` : ''}
       </div>
-      <div class="unit-bands">${bandsHTML || '<div class="empty-state">Nothing here yet.</div>'}</div>`;
+      <div class="sp-body${both ? ' sp-split' : ''}"${colsStyle}>
+        ${column('Learn', learn)}
+        ${column('Practice', practice)}
+      </div>
+      ${page.items.length ? '' : '<div class="empty-state">Nothing here yet.</div>'}
+      ${isRes ? '' : `<div class="pn-bar">${pnLinkHTML(course, prev, -1)}<span class="pn-mid">${mid}</span>${pnLinkHTML(course, next, 1)}</div>`}`;
   }
 
-  // The topic-view list on a course's landing page: one row per unit (title + per-type counts),
-  // then a Resources row at the end when the course has any course-wide review/reference items.
-  function topicListHTML(course) {
+  // ---------- v23: course landing page, "Browse by topic": one accordion per unit, listing its
+  // section pages. Split sections sit under a group row that opens in place. One unit, and one group
+  // inside it, open at a time; which ones are open is kept on the history entry (replaceState), so
+  // coming back from a section page finds the same accordion open. ----------
+  const sectionRowTypeOrder = ['LectureGuideNotes', 'Worksheet', 'LectureVideo', 'Applet'];
+  function sectionRowHTML(course, p) {
+    const icons = sectionRowTypeOrder.filter(t => p.items.some(i => i.type === t))
+      .map(t => `<span title="${cardTypeName[t]}">${typeIconSVG[t]}</span>`).join('');
+    return `<a class="sec-row" href="${sectionHref(course, p.key)}" onclick="openSection('${course}','${p.key}'); return false;">
+      <span class="sec-num">${p.num}</span><span class="sec-t">${p.title}</span>
+      <span class="sec-icons">${icons}</span><span class="sec-go">${chevronRightSVG}</span>
+    </a>`;
+  }
+  function unitAccordionHTML(course) {
+    const model = sectionModel(course);
     const keys = courseUnitKeys(course);
     const colors = unitColorMap(keys);
-    const chips = list => typeOrder.map(t => {
-      const n = list.filter(i => i.type === t).length;
-      return n ? `<span class="cd-count-chip">${typeLabel[t]}: ${n}</span>` : '';
-    }).join('');
-    const rows = keys.map(u => {
-      const inUnit = itemsInUnit(course, u);
-      const t = unitTitle(course, u);
-      return `<div class="unit-row" style="--unit-color:${colors[u]};" onclick="openUnit('${course}','${u}')">
-        <div class="unit-row-bar"></div>
-        <div class="unit-row-body">
-          <div class="unit-row-title"><span class="unit-row-num">Unit ${unitLabel(course, u)}</span>${t}</div>
-          <div class="cd-counts">${chips(inUnit)}</div>
-        </div>
-        <div class="unit-row-go">${chevronRightSVG}</div>
+    const accUnit = (u, color, numText, name, meta, rows, extraCls) => {
+      const open = state.openUnit === u;
+      return `<div class="acc-unit${extraCls || ''}${open ? ' open' : ''}" data-unit="${u}" style="--unit-color:${color};">
+        <button type="button" class="acc-unit-btn" aria-expanded="${open}" onclick="toggleAccUnit(this)">
+          <span class="acc-unit-num">${numText}</span><span class="acc-unit-name">${name}</span>
+          <span class="acc-unit-meta">${meta}</span><span class="acc-chev">${chevronRightSVG}</span>
+        </button>
+        <div class="acc-body"><div class="acc-inner">${rows}</div></div>
       </div>`;
-    }).join('');
-    const res = items.filter(i => i.course === course && i.resource);
-    const resRow = res.length ? `<div class="unit-row unit-row-resources" onclick="openUnit('${course}','resources')">
-        <div class="unit-row-bar"></div>
-        <div class="unit-row-body">
-          <div class="unit-row-title"><span class="unit-row-num">Extras</span>Resources</div>
-          <div class="unit-row-sub">Review packets and reference sheets that don't belong to a single unit.</div>
-          <div class="cd-counts">${chips(res)}</div>
-        </div>
-        <div class="unit-row-go">${chevronRightSVG}</div>
-      </div>` : '';
-    return `<div class="unit-list">${rows}${resRow}</div>`;
+    };
+    const units = keys.map(u => {
+      const pages = model.pages.filter(p => p.unit === u);
+      const shown = new Set();
+      const rows = pages.map(p => {
+        const g = p.group ? model.groups[p.group] : null;
+        if (!g || g.pages.length < 2) return sectionRowHTML(course, p);
+        if (shown.has(g.key)) return '';
+        shown.add(g.key);
+        const open = state.openUnit === u && state.openGroup === g.key;
+        return `<div class="sec-grp${open ? ' open' : ''}" data-group="${g.key}">
+          <button type="button" class="sec-row sec-grp-btn" aria-expanded="${open}" onclick="toggleSecGroup(this)">
+            <span class="sec-num">${g.key}</span><span class="sec-t">${g.title}</span>
+            <span class="sec-count">${g.pages.length} parts</span><span class="acc-chev">${chevronRightSVG}</span>
+          </button>
+          <div class="acc-body"><div class="acc-inner sec-grp-inner">${g.pages.map(gp => sectionRowHTML(course, gp)).join('')}</div></div>
+        </div>`;
+      }).join('');
+      return accUnit(u, colors[u], `Unit ${unitLabel(course, u)}`, unitTitle(course, u), `${pages.length} section${pages.length === 1 ? '' : 's'}`, rows, '');
+    });
+    // Course-wide review packets and reference sheets: one row each, all opening the Resources page.
+    const res = model.byKey.resources;
+    if (res) {
+      const rows = [...res.items].sort(sectionItemCompare).map(i => `<a class="sec-row" href="${sectionHref(course, 'resources')}" onclick="openSection('${course}','resources','${i.id}'); return false;">
+          <span class="sec-num sec-num-icon">${typeIconSVG[i.type]}</span><span class="sec-t">${i.title}</span>
+          <span class="sec-icons"></span><span class="sec-go">${chevronRightSVG}</span>
+        </a>`).join('');
+      units.push(accUnit('resources', 'var(--border)', 'Extras', 'Resources', `${res.items.length} item${res.items.length === 1 ? '' : 's'}`, rows, ' acc-unit-resources'));
+    }
+    return `<div class="acc-list">${units.join('')}</div>`;
+  }
+  function persistLandingState() {
+    try { history.replaceState(state, '', '#' + statePath(state)); } catch (e) { /* ignore in restricted contexts */ }
+  }
+  function setAccOpen(el, btn, open) {
+    el.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
+  function toggleAccUnit(btn) {
+    const unit = btn.closest('.acc-unit');
+    const opening = !unit.classList.contains('open');
+    document.querySelectorAll('#page .acc-unit.open').forEach(u => setAccOpen(u, u.querySelector('.acc-unit-btn'), false));
+    document.querySelectorAll('#page .sec-grp.open').forEach(g => setAccOpen(g, g.querySelector('.sec-grp-btn'), false));
+    if (opening) setAccOpen(unit, btn, true);
+    state.openUnit = opening ? unit.dataset.unit : null;
+    state.openGroup = null;
+    persistLandingState();
+  }
+  function toggleSecGroup(btn) {
+    const grp = btn.closest('.sec-grp');
+    const opening = !grp.classList.contains('open');
+    grp.closest('.acc-inner').querySelectorAll('.sec-grp.open').forEach(g => setAccOpen(g, g.querySelector('.sec-grp-btn'), false));
+    if (opening) setAccOpen(grp, btn, true);
+    state.openGroup = opening ? grp.dataset.group : null;
+    persistLandingState();
+  }
+
+  // ---------- v23: a course's Worksheets / Lecture Guides / Lecture Videos page lists each item as a
+  // light row (section, topic, then the same file buttons as the section page, styled as text links)
+  // instead of a grid of cards. The section and topic open that item's section page. ----------
+  function sectionRangeText(secs) {
+    const shown = (secs || []).filter(s => !isUnnumberedKey(s));
+    if (!shown.length) return '';
+    return shown.length === 1 ? shown[0] : `${shown[0]}–${shown[shown.length - 1]}`;
+  }
+  function typeRowHTML(i, showSubtype) {
+    const key = itemHomeKey(i);
+    const meta = i.type === 'LectureVideo' ? videoMetaText(i) : '';
+    const href = key ? sectionHref(i.course, key) : '#';
+    return `<div class="lrow">
+      <a class="lrow-main" href="${href}" onclick="openDetail('${i.id}'); return false;">
+        <span class="lrow-num">${i.resource ? '' : sectionRangeText(i.sections)}</span>
+        <span class="lrow-t">${itemShortTitle(i)}${itemPillsHTML(i, showSubtype)}</span>
+      </a>
+      ${meta ? `<span class="lrow-meta">${meta}</span>` : ''}
+      <span class="lrow-btns">${itemButtonsHTML(i)}</span>
+    </div>`;
   }
 
   // ---------- v16: top-level course carousels (Applets / Lecture Videos overview pages) ----------
@@ -2090,48 +2322,34 @@
     }).join('')}</div>`;
   }
 
-  // ---------- v16/v18: tier 3 — unit chip filter row + unit carousels, with isolate-to-full-grid.
-  // v18 adds a per-unit accent color, cycling through unitAccentPalette by unit position. ----------
+  // ---------- v16/v18/v23: tier 3 — a course's page for one material type. One collapsible section
+  // per unit (closed to start), then Resources last; applets are a flat grid instead. v23: rows
+  // instead of cards, and sliding toggles for Standard vs Blended/Honors (Calc I/II worksheets only)
+  // and PDF vs Word. On phones the two toggles stack full width so their halves line up. ----------
   function tier3BodyHTML(matchesAll, course, typeVal) {
-    // The worksheet filter chips; when an Expand/Collapse all button is passed in it rides at the
-    // right end of this same row (the button's own margin-left:auto pushes it there), so it sits
-    // level with the other controls instead of on a row of its own.
-    const subtypeChipsRow = btn => `<div class="jump-row${btn ? ' unit-toolbar' : ''}">
-      <span class="jump-link ${!state.subtypeFilter ? 'chip-active' : ''}" onclick="setSubtypeFilter(null)">All Worksheets</span>
-      <span class="jump-link ${state.subtypeFilter === 'Standard' ? 'chip-active' : ''}" onclick="setSubtypeFilter('Standard')">Standard</span>
-      <span class="jump-link ${state.subtypeFilter === 'Blended' ? 'chip-active' : ''}" onclick="setSubtypeFilter('Blended')">Blended/Honors</span>
-      ${btn || ''}
-    </div>`;
-    const subtypeChipsHTML = typeVal === 'Worksheet' ? subtypeChipsRow('') : '';
-    const matches = (typeVal === 'Worksheet' && state.subtypeFilter)
-      ? matchesAll.filter(i => i.subtype === state.subtypeFilter)
-      : matchesAll;
-
-    if (!matches.length) return `${subtypeChipsHTML}<div class="empty-state">No items match this filter yet.</div>`;
-
     // Applets are few per course and cross units, so they skip the unit sections entirely and
     // just list in one flat grid.
     if (typeVal === 'Applet') {
-      return `<div class="applet-grid">${matches.map(i => appletCardHTML(i)).join('')}</div>`;
+      return `<div class="applet-grid">${matchesAll.map(i => appletCardHTML(i)).join('')}</div>`;
     }
+    const splitTrack = typeVal === 'Worksheet' && worksheetSubtypeSplitCourses.includes(course);
+    const track = state.subtypeFilter === 'Blended' ? 'Blended' : 'Standard';
+    const matches = splitTrack ? matchesAll.filter(i => i.subtype === track) : matchesAll;
 
-    // v21: stacked, collapsible sections instead of carousels — one per unit (closed to start, since
-    // a course can have five units of a dozen items each), then Resources last. Resources (e.g.
-    // Calc 1's "Graphs To Know") aren't part of any unit, so they're pulled out before grouping.
+    // Resources (e.g. Calc 1's "Graphs To Know") aren't part of any unit, so they're pulled out
+    // before grouping.
     const resourceItems = matches.filter(i => i.resource);
     const unitMatches = matches.filter(i => !i.resource);
-    const cardFn = typeVal === 'Applet' ? appletCardHTML : cardHTML;
-    const gridClass = typeVal === 'Applet' ? 'applet-grid' : 'grid';
     const units = [...new Set(unitMatches.map(unitOf))].sort((a, b) => Number(a) - Number(b));
-    // Colored by the course's full unit list (not just this type's), so Unit 5 is the same color
-    // here as on the topic-view unit page.
+    // Colored by the course's full unit list (not just this type's), so a unit is the same color
+    // here as on the course page.
     const colorMap = unitColorMap(courseUnitKeys(course));
     const slugId = `${slug(course)}-${typeVal}`;
     // A visit to .../unit-N (isolatedUnit) opens that unit and scrolls to it instead of hiding the rest.
     if (state.isolatedUnit && units.includes(state.isolatedUnit)) unitSectionOpen.set(`${slugId}|${state.isolatedUnit}`, true);
 
-    const sectionHTML = (key, id, color, numHTML, titleText, list, defaultOpen) => {
-      const open = unitSectionOpen.has(key) ? unitSectionOpen.get(key) : defaultOpen;
+    const sectionHTML = (key, id, color, numHTML, titleText, list) => {
+      const open = unitSectionOpen.has(key) ? unitSectionOpen.get(key) : false;
       return `
         <details class="unit-section" id="${id}" data-key="${key}" style="--unit-color:${color};"${open ? ' open' : ''} ontoggle="onUnitSectionToggle(this)">
           <summary>
@@ -2139,28 +2357,28 @@
             ${numHTML}<span class="us-title">${titleText}</span>
             <span class="us-count">${list.length} item${list.length === 1 ? '' : 's'}</span>
           </summary>
-          <div class="${gridClass}">${list.map(i => cardFn(i, color)).join('')}</div>
+          <div class="lrow-list">${list.map(i => typeRowHTML(i, !splitTrack)).join('')}</div>
         </details>`;
     };
     const sections = units.map(u => {
       const inUnit = unitMatches.filter(i => unitOf(i) === u);
-      return sectionHTML(`${slugId}|${u}`, `grp-unit-${u}`, colorMap[u], `<span class="us-num">Unit ${unitLabel(course, u)}</span>`, unitTitle(course, u), inUnit, false);
+      return sectionHTML(`${slugId}|${u}`, `grp-unit-${u}`, colorMap[u], `<span class="us-num">Unit ${unitLabel(course, u)}</span>`, unitTitle(course, u), inUnit);
     });
     if (resourceItems.length) {
-      sections.push(sectionHTML(`${slugId}|resources`, 'grp-resources', 'var(--border)', '', 'Resources', resourceItems, false));
+      sections.push(sectionHTML(`${slugId}|resources`, 'grp-resources', 'var(--border)', '', 'Resources', resourceItems));
     }
 
-    // The "Jump to" link row was removed — a course only has a handful of units, so it was just
-    // more chrome. The Expand/Collapse all toggle stays, shown only when there's more than one
-    // section to collapse: on the worksheet page it joins the Standard/Blended chips row, and on the
-    // other types (no chips) it gets a row to itself.
-    const toggleBtn = (units.length + (resourceItems.length ? 1 : 0)) > 1
+    const toggles = [
+      splitTrack ? segHTML(['Standard', 'Advanced'], track === 'Blended' ? 1 : 0, 'setSubtypeFilter', 'seg-sm') : '',
+      typeVal !== 'LectureVideo' ? fileFormatToggleHTML() : ''
+    ].filter(Boolean).join('');
+    // Expand/Collapse all only when there's more than one section to collapse.
+    const toggleBtn = sections.length > 1
       ? `<button class="expand-all-btn" id="unit-toggle-all" onclick="toggleAllUnitSections()">Expand all</button>`
       : '';
-    const headRow = typeVal === 'Worksheet'
-      ? subtypeChipsRow(toggleBtn)
-      : (toggleBtn ? `<div class="jump-row unit-toolbar">${toggleBtn}</div>` : '');
-    return headRow + `<div class="unit-section-list">${sections.join('')}</div>`;
+    const controls = (toggles || toggleBtn) ? `<div class="type-controls">${toggles ? `<div class="type-toggles">${toggles}</div>` : ''}${toggleBtn}</div>` : '';
+    if (!sections.length) return controls + `<div class="empty-state">No items match this filter yet.</div>`;
+    return controls + `<div class="unit-section-list">${sections.join('')}</div>`;
   }
 
   // Open/closed state of the type page's unit sections, keyed `<course>-<type>|<unit>`. Kept outside
@@ -2197,11 +2415,11 @@
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // Lines the sidebar card's resting position up with a landmark in the main column (the jump row
-  // on typeBrowse/tier3, the course-info blurb box on tier2) instead of the very top of the main
-  // column, so it doesn't sit noticeably higher than the content it's next to. Matches the
-  // .page-shell breakpoint (900px) where the sidebar drops below the main column instead of
-  // sitting beside it — no offset needed there.
+  // Lines the sidebar card's resting position up with the first real content block in the main
+  // column (v23: the unit list or section header, not the small toggles above it) instead of the
+  // very top of the main column, so it doesn't sit noticeably higher than the content it's next to.
+  // Matches the .page-shell breakpoint (900px) where the sidebar drops below the main column instead
+  // of sitting beside it — no offset needed there.
   function alignSidebarTo(selector) {
     const sidebar = document.getElementById('sidebar-card');
     if (!sidebar) return;
@@ -2214,22 +2432,11 @@
     const delta = target.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
     sidebar.style.marginTop = Math.max(0, delta) + 'px';
   }
-  function alignSidebarToJumpRow() { alignSidebarTo('.jump-row'); }
-  // v20: tier2's course landing page has no .jump-row, but does have a .course-info blurb box —
-  // its "Download Everything" box (courseDownloadSidebarHTML) aligns to that instead, so it reads
-  // as paired with the course description rather than starting level with the page title above it.
   function realignSidebar() {
-    // The top-level typeBrowse page has no .jump-row (course chips were removed), so its sidebar
-    // aligns to the "N video sections across M courses" count line instead.
     if (state.level === 'typeBrowse') alignSidebarTo('.course-carousel-list');
-    else if (state.level === 'tier3') alignSidebarToJumpRow();
-    else if (state.level === 'tier2' && state.entry === 'course') {
-      // The header band now sits above the page shell, so the sidebar already starts level with the
-      // content; just clear any offset left over from the previous page.
-      const sb = document.getElementById('sidebar-card');
-      if (sb) sb.style.marginTop = '';
-    }
-    else if (state.level === 'unit') alignSidebarTo('.unit-head');
+    else if (state.level === 'tier3') alignSidebarTo('.unit-section-list');
+    else if (state.level === 'tier2' && state.entry === 'course') alignSidebarTo(state.view === 'type' ? '.tile-grid' : '.acc-list');
+    else if (state.level === 'section') alignSidebarTo('.sp-head');
   }
   window.addEventListener('resize', realignSidebar);
 
@@ -2248,7 +2455,7 @@
     const showSidebar = (state.level === 'typeBrowse' && sidebarTypes.includes(state.type))
       || (state.level === 'tier3' && sidebarTypes.includes(state.type))
       || (state.level === 'tier2' && state.entry === 'course')
-      || state.level === 'unit';
+      || state.level === 'section';
     if (showSidebar) { shell.classList.remove('no-sidebar'); renderSidebar(); }
     else { shell.classList.add('no-sidebar'); }
 
@@ -2322,17 +2529,9 @@
       let infoHTML = '';
       if (state.entry === 'course') {
         const info = courseInfo[state.course];
-        if (info) {
-          infoHTML = `<div class="course-info">
-            <p>${info.blurb}</p>
-            <div class="course-info-cols">
-              <div class="topics"><b>Topics:</b> ${info.topics}</div>
-              <div class="topics"><b>Who it's for:</b> ${info.audience}</div>
-            </div>
-          </div>`;  // rendered inside the page-header card below, under a divider
-        }
+        if (info) infoHTML = `<div class="course-info"><p>${info.blurb}</p></div>`;  // inside the page-header card below, under a divider
         const availableTypes = typeOrder.filter(t => items.some(i => i.course === state.course && i.type === t));
-        const topicView = state.view === 'topic';
+        const topicView = state.view !== 'type';
         const typeTilesHTML = `<div class="tile-grid">${availableTypes.map(t => {
           const count = items.filter(i => i.course === state.course && i.type === t).length;
           return `<div class="tile" onclick="openTier3('course','${state.course}','${t}')">
@@ -2341,14 +2540,8 @@
             <div class="count">${count} item${count === 1 ? '' : 's'}</div>
           </div>`;
         }).join('')}</div>`;
-        tilesHTML = `<div class="browse-toggle-row">
-            <div class="browse-toggle" role="tablist" aria-label="Browse mode">
-              <button class="${topicView ? '' : 'on'}" role="tab" aria-selected="${!topicView}" onclick="setLandingView('type')">Browse by type</button>
-              <button class="${topicView ? 'on' : ''}" role="tab" aria-selected="${topicView}" onclick="setLandingView('topic')">Browse by topic</button>
-            </div>
-            <span class="browse-toggle-hint">${topicView ? 'Pick a unit. Each page lists every kind of material for that unit.' : 'Pick a kind of material.'}</span>
-          </div>
-          ${topicView ? topicListHTML(state.course) : typeTilesHTML}`;
+        tilesHTML = `<div class="browse-toggle-row">${segHTML(['Browse by topic', 'Browse by type'], topicView ? 0 : 1, 'setLandingView')}</div>
+          ${topicView ? unitAccordionHTML(state.course) : typeTilesHTML}`;
       } else {
         // v17: this branch (course tiles reached "by type") is no longer reachable through normal
         // navigation — enterType() now always sends users to the typeBrowse course-carousel page
@@ -2387,18 +2580,26 @@
       return;
     }
 
-    if (state.level === 'unit') {
+    if (state.level === 'section') {
+      if (!sectionPage(state.course, state.key)) { enterCourse(state.course); return; }
       page.innerHTML = `
         ${crumbHTML()}
-        ${unitPageHTML(state.course, state.unit)}
+        ${sectionPageHTML(state.course, state.key)}
       `;
       realignSidebar();
+      // Arriving from an old item link (or a search result / resource row) highlights that item's card.
+      const hl = state.highlight && document.getElementById('card-' + state.highlight);
+      if (hl) {
+        hl.classList.add('sp-card-hl');
+        const r = hl.getBoundingClientRect();
+        if (r.bottom > window.innerHeight - 60) hl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       return;
     }
 
     if (state.level === 'tier3') {
       const matches = items.filter(i => i.course === state.course && i.type === state.type).sort(sectionCompare);
-      const titleSuffix = (state.type === 'Worksheet') ? 'Worksheets (Standard & Blended/Honors)' : typeLabel[state.type];
+      const titleSuffix = (state.type === 'Worksheet') ? 'Worksheets' : typeLabel[state.type];
       setPageHeader(titleBlockHTML(state.type, `${state.course} — ${titleSuffix}`, state.course, [`${matches.length} item${matches.length === 1 ? '' : 's'}`]));
       page.innerHTML = `
         ${tier3BodyHTML(matches, state.course, state.type)}
@@ -2406,55 +2607,6 @@
       realignSidebar();
       syncUnitToggleLabel();
       if (state.isolatedUnit) jumpToUnitSection(`grp-unit-${state.isolatedUnit}`);
-      return;
-    }
-
-    if (state.level === 'detail') {
-      const item = items.find(i => i.id === state.id);
-      if (!item) { goToCourseMaterials(); return; }
-      if (item.type === 'Applet') { launchApplet(item.id); goToCourseMaterials(); return; }
-
-      let linksHTML = '';
-      let wordHTML = '';
-      if (item.type === 'Worksheet') {
-        linksHTML = fileLinkHTML(item.worksheetFile, 'Worksheet (PDF)', { newTab: true })
-          + (item.hasSolutions !== false ? fileLinkHTML(item.solutionsFile, 'Solutions (PDF)', { newTab: true }) : '');
-        wordHTML = wordLinkHTML(item.worksheetFile, 'Worksheet (Word)')
-          + (item.hasSolutions !== false ? wordLinkHTML(item.solutionsFile, 'Solutions (Word)') : '');
-      } else if (item.type === 'LectureGuideNotes') {
-        linksHTML = (item.guideFile ? fileLinkHTML(item.guideFile, 'Lecture Guide (PDF)', { newTab: true }) : '')
-          + (item.notesFile ? fileLinkHTML(item.notesFile, 'Lecture Notes (PDF)', { newTab: true }) : '');
-        wordHTML = wordLinkHTML(item.guideFile, 'Lecture Guide (Word)') + wordLinkHTML(item.notesFile, 'Lecture Notes (Word)');
-      } else if (item.type === 'LectureVideo') {
-        linksHTML = fileLinkHTML(item.playlistUrl, 'Watch on YouTube (playlist)', { newTab: true, tooltip: item.inProgress ? 'Video in progress — check back soon' : 'Playlist not yet linked' });
-      }
-
-      const related = relatedItems(item);
-      const relatedHTML = related.length ? `
-        <div class="related-block"><h2>Related materials</h2><div class="related-list">${related.map(relatedRowHTML).join('')}</div></div>` : '';
-
-      const sections = item.sections || [];
-      const sectionText = sections.length ? (sections.length > 1 ? 'Sections ' : 'Section ') + sections.join(', ') : '';
-
-      page.innerHTML = `
-        ${crumbHTML()}
-        <div class="detail-card">
-          <div class="title-row" style="margin-bottom:14px;">
-            <div class="title-icon-badge">${typeIconSVG[item.type]}</div>
-            <div>
-              <div class="item-eyebrow">${item.course}${item.subtype === 'Blended' ? ' · Blended/Honors' : ''} · ${typeLabel[item.type]}${sectionText ? ' · ' + sectionText : ''}</div>
-              <div class="detail-title" style="margin:2px 0 0;">${item.title}</div>
-            </div>
-          </div>
-          <p class="detail-desc">${item.desc}</p>
-          ${wordHTML ? `
-          <div class="links-stack">
-            <div><div class="row-label">PDF</div><div class="detail-links">${linksHTML}</div></div>
-            <div><div class="row-label">Editable Word versions</div><div class="detail-links">${wordHTML}</div></div>
-          </div>` : `<div class="detail-links">${linksHTML}</div>`}
-        </div>
-        ${relatedHTML}
-      `;
       return;
     }
   }
@@ -2469,25 +2621,44 @@
   function searchableText(i) {
     return [
       i.title, i.course, typeLabel[i.type], i.sectionLabel, (i.sections || []).join(' '),
-      i.subtype === 'Blended' ? 'Blended Honors' : (i.subtype === 'Standard' ? 'Standard' : '')
+      i.subtype === 'Blended' ? 'Advanced Blended Honors' : (i.subtype === 'Standard' ? 'Standard' : '')
     ].filter(Boolean).join(' ').toLowerCase();
+  }
+  // v23: section pages are offered first. A number ("2.2", "5.2") matches every section page whose
+  // number starts with it; words match a section's title. Items follow, and open on their section page.
+  function sectionSearchMatches(q) {
+    const numeric = /^\d+(\.\d+)*\.?$/.test(q);
+    if (!numeric && q.length < 3) return [];
+    const out = [];
+    courseOrder.filter(c => !isInDevelopment(c)).forEach(course => {
+      sectionModel(course).pages.forEach(p => {
+        const hit = numeric ? (p.num === q || p.num.startsWith(q.replace(/\.?$/, '.'))) : p.title.toLowerCase().includes(q);
+        if (hit) out.push({ kind: 'section', course, page: p });
+      });
+    });
+    return out;
   }
   function doSearch(q, isMobile) {
     const boxId = isMobile ? 'search-results-mobile' : 'search-results';
     const box = document.getElementById(boxId);
     if (!isMobile) document.getElementById('search-clear').classList.toggle('visible', q.length > 0);
     if (!q) { box.innerHTML = ''; return; }
-    const matches = items.filter(i => searchableText(i).includes(q.toLowerCase()));
-    box.innerHTML = matches.slice(0, 6).map((i, idx) =>
-      `<div class="r" onclick="goToSearchResult(${idx}, ${!!isMobile})"><b>${i.title}</b> — ${i.course}, ${typeLabel[i.type]}${i.subtype === 'Blended' ? ' (Blended/Honors)' : ''}</div>`
+    const ql = q.trim().toLowerCase();
+    const secs = sectionSearchMatches(ql).slice(0, 4);
+    const itemHits = items.filter(i => searchableText(i).includes(ql)).slice(0, 8 - secs.length);
+    const matches = secs.concat(itemHits.map(i => ({ kind: 'item', item: i })));
+    box.innerHTML = matches.map((m, idx) => m.kind === 'section'
+      ? `<div class="r" onclick="goToSearchResult(${idx}, ${!!isMobile})"><b>${m.page.num ? m.page.num + ' ' : ''}${m.page.title}</b> — ${m.course}, Section page</div>`
+      : `<div class="r" onclick="goToSearchResult(${idx}, ${!!isMobile})"><b>${m.item.title}</b> — ${m.item.course}, ${typeLabel[m.item.type]}${m.item.subtype === 'Blended' ? ' (Advanced)' : ''}</div>`
     ).join('') || `<div class="r" style="cursor:default;"><span style="color:var(--eyebrow); font-style:italic;">No matches.</span></div>`;
     window._lastSearchMatches = matches;
   }
 
   function goToSearchResult(idx, isMobile) {
-    const i = window._lastSearchMatches[idx];
-    if (!i) return;
-    openDetail(i.id);
+    const m = window._lastSearchMatches[idx];
+    if (!m) return;
+    if (m.kind === 'section') openSection(m.course, m.page.key);
+    else openDetail(m.item.id);
     if (isMobile) {
       document.getElementById('search-input-mobile').value = '';
       document.getElementById('search-results-mobile').innerHTML = '';
@@ -2516,15 +2687,29 @@
     if (h === '/lecture-guides-notes') return { level: 'typeBrowse', type: 'LectureGuideNotes' };
     if (h === '/course-materials' || h === '') return { level: 'courseMaterials' };
 
-    // /course-materials/<courseSlug>/topics | resources | unit-<n> — browse-by-topic list and unit pages.
-    // <n> is the unit number students see (Calc I's Unit 1 is Chapter 2 internally), not the raw chapter.
-    let m = h.match(/^\/course-materials\/([^/]+)\/(topics|resources|unit-[^/]+)$/);
+    // /course-materials/<courseSlug>/section-<key> — a section page. A split section's parent number
+    // (section-5.2, which has no page of its own) opens the course page with that group expanded.
+    let m = h.match(/^\/course-materials\/([^/]+)\/section-([0-9.]+|resources)$/);
     if (m) {
       const course = courseOrder.find(c => slug(c) === m[1]);
+      if (course) {
+        if (sectionPage(course, m[2])) return { level: 'section', course, key: m[2], highlight: null };
+        const g = sectionModel(course).groups[m[2]];
+        return { level: 'tier2', entry: 'course', course, view: 'topic', openUnit: g ? g.unit : null, openGroup: g ? g.key : null };
+      }
+    }
+    // /course-materials/<courseSlug>/topics | types | resources | unit-<n>. The old unit pages
+    // (unit-<n>, resources) and the old /topics path now open the course page, with that unit's
+    // accordion already open. <n> is the unit number students see (Calc I's Unit 1 is Chapter 2
+    // internally), not the raw chapter.
+    m = h.match(/^\/course-materials\/([^/]+)\/(topics|types|resources|unit-[^/]+)$/);
+    if (m) {
+      const course = courseOrder.find(c => slug(c) === m[1]);
+      if (course && m[2] === 'types') return { level: 'tier2', entry: 'course', course, view: 'type' };
       if (course && m[2] === 'topics') return { level: 'tier2', entry: 'course', course, view: 'topic' };
-      if (course && m[2] === 'resources' && items.some(i => i.course === course && i.resource)) return { level: 'unit', course, unit: 'resources' };
+      if (course && m[2] === 'resources') return { level: 'tier2', entry: 'course', course, view: 'topic', openUnit: 'resources' };
       const unit = course && m[2].startsWith('unit-') ? unitFromLabel(course, m[2].slice(5)) : null;
-      if (unit) return { level: 'unit', course, unit };
+      if (unit) return { level: 'tier2', entry: 'course', course, view: 'topic', openUnit: unit };
     }
     // /course-materials/<courseSlug>/<type>[/unit-<n>] — a course's type-browse (tier3) page
     m = h.match(/^\/course-materials\/([^/]+)\/([^/]+?)(?:\/unit-([^/]+))?$/);
@@ -2539,7 +2724,7 @@
     m = h.match(/^\/course-materials\/([^/]+)$/);
     if (m) {
       const course = courseOrder.find(c => slug(c) === m[1]);
-      if (course) return { level: 'tier2', entry: 'course', course };
+      if (course) return { level: 'tier2', entry: 'course', course, view: 'topic' };
     }
     // /type/<type>/<courseSlug>[/unit-<n>] — a type's course-filtered browse (tier3) page
     m = h.match(/^\/type\/([^/]+)\/([^/]+?)(?:\/unit-([^/]+))?$/);
@@ -2550,9 +2735,15 @@
         return { level: 'tier3', entry: 'type', course, type, isolatedUnit: m[3] || null, subtypeFilter: null };
       }
     }
-    // /item/<id> — an item detail page
+    // /item/<id> — the old item detail page. Now opens the item's section page with its card
+    // highlighted (applets have no page of their own either, so they do the same).
     m = h.match(/^\/item\/([^/]+)$/);
-    if (m && items.find(i => i.id === m[1])) return { level: 'detail', id: m[1] };
+    const linked = m && items.find(i => i.id === m[1]);
+    if (linked) {
+      const key = itemHomeKey(linked);
+      if (key) return { level: 'section', course: linked.course, key, highlight: linked.id };
+      return { level: 'tier2', entry: 'course', course: linked.course, view: 'topic' };
+    }
 
     return { level: 'courseMaterials' };
   }
