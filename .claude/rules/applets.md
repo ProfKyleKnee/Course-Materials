@@ -19,7 +19,8 @@ Course-Materials' own runtime and there's no `package.json` anywhere in this rep
 Applets/
 ├── shared/                       Header code every migrated applet loads — see below
 │   ├── applet-header.css
-│   └── applet-header.js
+│   ├── applet-header.js
+│   └── applet-back.js            Points the banner's back link at the launching page — see below
 ├── Calc 1/                       Flat *.html files, no JSX source alongside (predates this system),
 │                                   except Curve Sketching, Newton's Method, and Riemann Sums (below),
 │                                   all three migrated
@@ -260,10 +261,16 @@ Explorer:
   with no intro/explainer card) need a smaller `Npx` or they'll under-fill and leave dead space below.
 
 ## Header pattern
-Every migrated applet's HTML shell loads only the shared CSS file, for its full-viewport layout
-rules — nothing else is shared HTML/JS anymore:
+Every migrated applet's HTML shell loads the shared CSS file, for its full-viewport layout rules,
+plus one small shared script, `applet-back.js`, that relabels the banner's "← All Applets" link to
+return to the course page the applet was opened from (e.g. "← Section 5.1"). The script reads
+`?from=`/`fromLabel=` off the applet's URL and finds the link by its `href` ending in
+`browse.html#/applets`, so the banner link must keep exactly that href. See
+[wiring.md](wiring.md#wiring-an-applet-into-the-main-site). Every applet that has the banner loads the
+script, migrated or not; a rebuild that rewrites `<head>` must keep the `<script>` line:
 ```html
-<head>...<link rel="stylesheet" href="../../shared/applet-header.css"></head>
+<head>...<link rel="stylesheet" href="../../shared/applet-header.css">
+<script src="../../shared/applet-back.js"></script></head>
 <body>
 <div id="root"></div>
 <script>/* compiled bundle, renders React into #root */</script>

@@ -127,8 +127,12 @@ couple of clicks.
   are real pages with no number shown. Course-wide `resource: true` items share one `resources` page.
 - **Section page** (`state.level === 'section'`, `sectionPageHTML()`): header card (unit color, number,
   title, prev/next, the page's one PDF/Word toggle), then Learn (guides, videos, applets) and Practice
-  (worksheets, plus a Skills Check's practice set), side by side at ≥1200px with each column as wide
-  as its share of the cards. Cards carry no title repeating the section's name: a large `typeIconSVG`
+  (worksheets, plus a Skills Check's practice set) as two neutral white panels, each with a grey
+  header bar and its items as hairline-split rows (a blue/green tinted version was tried and rejected),
+  side by side at a fixed half each at ≥1100px
+  and stacked below that. Each item is a full-width row inside its panel, and rows only ever stack, so
+  an applet or a third worksheet makes a panel taller without moving any other card (an earlier
+  card-grid version, with columns sized by card count, reflowed as items were added). Rows carry no title repeating the section's name: a large `typeIconSVG`
   icon, a label (`cardLabelOf()`: "Guide & Notes", "Videos", or for worksheets `practiceKind()`'s
   Standard / Summary / Advanced — Summary is a Standard worksheet spanning more than a section that
   also has its own; Advanced is every `subtype: 'Blended'` one, with a small Blended/Honors tag), any
@@ -138,7 +142,8 @@ couple of clicks.
   The PDF/Word choice (`fileFormat`, saved in `localStorage` as `cm-file-format`) swaps every
   `[data-pdf]` button in place (`setFileFormat()`); Word buttons point at the `.docx` twin and are
   disabled for paths in `noWordFiles`. Video cards show `videoCount`/`videoSeconds` (see §3 of
-  CLAUDE.md). Prev/next walk every page of the course in order: header pills on desktop, a sticky
+  CLAUDE.md). Prev/next walk every page of the course in order, labeled "Section 2.3.2" (or the page
+  title for unnumbered pages — `pageNavLabel()`): header pills on desktop, a sticky
   bottom `.pn-bar` at ≤640px. `state.highlight` rings one card (old item links, search results,
   resource rows).
 - **Routes** (`stateFromHash()` / `statePath()`): `#/course-materials/<course>/section-<key>` (e.g.
@@ -259,8 +264,17 @@ so double-check a new item's `sections` value against that topic's existing
 `window.open(..., '_blank')` — specifically so the browser's own back button returns to wherever the
 user launched the applet from (the Applets grid, a course's unit carousel, etc.) instead of leaving
 an orphaned tab. Each migrated applet's own "All Applets" banner link (see
-[applets.md](applets.md#header-pattern)) is a second, independent way back to `browse.html#/applets`
-specifically, regardless of where the user actually came from.
+[applets.md](applets.md#header-pattern)) is a second way back. By default it goes to
+`browse.html#/applets`, but when the applet is opened from a course page, `appletHref()` (`js/app.js`,
+used by `appletCardHTML()`, the section page's "Open applet" button and `launchApplet()`) appends
+`?from=<statePath>&fromLabel=<label>` — "Section 5.1" from a section page, "Calculus II Applets"
+from a course's Applets page, the course name from a course landing page; nothing from the
+top-level Applets page. `Applets/shared/applet-back.js`, loaded in every applet's `<head>`, then
+rewrites the banner link's href and text to match ("← Section 5.1"). It only accepts a `from` that
+looks like a site route (`/[A-Za-z0-9/._-]*`). A new applet must load that script too (see
+[applets.md](applets.md#header-pattern)). Local testing gotcha: `npx serve`'s clean-URL redirect
+(`.html` → no extension) drops the query string, so test with the extensionless URL; GitHub Pages
+serves `.html` directly and keeps it.
 
 `appletCardHTML()` (`js/app.js`) itself renders the Applets-grid/carousel tile as a real `<a
 href="launchUrl">` (not a `<div onclick="launchApplet(...)">`) whenever `launchUrl` is a real URL,

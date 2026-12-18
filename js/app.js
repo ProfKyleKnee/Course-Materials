@@ -302,7 +302,26 @@
     const item = items.find(i => i.id === id);
     if (!item) return;
     if (!item.launchUrl || item.launchUrl === '#') return; // no-op: applet not yet linked
-    window.location.href = item.launchUrl; // same tab, so the browser back button returns here
+    window.location.href = appletHref(item); // same tab, so the browser back button returns here
+  }
+
+  // v24: an applet opened from a course page (a section page, a course's Applets page) gets told where
+  // it came from, so its banner's back link returns there instead of to All Applets. The page path and
+  // a short label ride along as ?from=...&fromLabel=..., read by Applets/shared/applet-back.js. From
+  // the top-level Applets page nothing is added and the link stays "All Applets".
+  function appletBackInfo() {
+    if (state.level === 'section') {
+      const p = sectionPage(state.course, state.key);
+      return { path: statePath(state), label: p && p.num ? 'Section ' + p.num : (p ? p.title : state.course) };
+    }
+    if (state.level === 'tier3') return { path: statePath(state), label: state.course + ' ' + typeLabel[state.type] };
+    if (state.level === 'tier2' && state.entry === 'course') return { path: statePath(state), label: state.course };
+    return null;
+  }
+  function appletHref(a) {
+    const back = appletBackInfo();
+    if (!back) return a.launchUrl;
+    return a.launchUrl + '?from=' + encodeURIComponent(back.path) + '&fromLabel=' + encodeURIComponent(back.label);
   }
 
   // Renders a file/playlist link. Real URLs render as a normal working link.
@@ -1778,7 +1797,7 @@
     const styleAttr = unitColor ? ` style="--unit-color:${unitColor};"` : '';
     const isPlaceholder = !a.launchUrl || a.launchUrl === '#';
     const tag = isPlaceholder ? 'div' : 'a';
-    const hrefAttr = isPlaceholder ? '' : ` href="${a.launchUrl}"`;
+    const hrefAttr = isPlaceholder ? '' : ` href="${appletHref(a)}"`;
     return `<${tag} class="applet-card"${styleAttr}${hrefAttr}>
       <div class="ac-eyebrow">Applet</div>
       <div class="ac-title">${a.title}</div>
@@ -1960,6 +1979,7 @@
     return keys && keys.length ? keys[0] : null;
   }
   function pageShortLabel(p) { return p.num || p.title; }
+  function pageNavLabel(p) { return p.num ? 'Section ' + p.num : p.title; }
   function sectionHref(course, key) { return '#' + statePath({ level: 'section', course, key }); }
 
   // "Also covers 5.2.3" / "Covers all of 5.2 and 5.3": shown on a card whose item spans more than
@@ -2050,7 +2070,7 @@
     }
     if (i.type === 'Applet') {
       if (!i.launchUrl || i.launchUrl === '#') return '';
-      return `<a class="sp-btn" href="${i.launchUrl}">${openIconSVG}Open applet</a>`;
+      return `<a class="sp-btn" href="${appletHref(i)}">${openIconSVG}Open applet</a>`;
     }
     return '';
   }
@@ -2133,8 +2153,10 @@
   // screen instead (see .pn-bar in css/styles.css).
   function pnLinkHTML(course, p, dir) {
     if (!p) return '<span class="pn-empty"></span>';
-    return `<a class="pn-link" href="${sectionHref(course, p.key)}" onclick="openSection('${course}','${p.key}'); return false;" title="${p.title}">${dir < 0 ? chevronLeftSVG : ''}<span>${pageShortLabel(p)}</span>${dir > 0 ? chevronRightSVG : ''}</a>`;
+    return `<a class="pn-link" href="${sectionHref(course, p.key)}" onclick="openSection('${course}','${p.key}'); return false;" title="${p.title}">${dir < 0 ? chevronLeftSVG : ''}<span>${pageNavLabel(p)}</span>${dir > 0 ? chevronRightSVG : ''}</a>`;
   }
+  const learnIconSVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>`;
+  const practiceIconSVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>`;
   function sectionPageHTML(course, key) {
     const model = sectionModel(course);
     const page = model.byKey[key];
@@ -2152,15 +2174,14 @@
     const prev = idx > 0 ? model.pages[idx - 1] : null;
     const next = idx >= 0 && idx < model.pages.length - 1 ? model.pages[idx + 1] : null;
     const hasFiles = page.items.some(i => i.type === 'Worksheet' || i.type === 'LectureGuideNotes');
-    const column = (label, arr) => arr.length ? `<section class="sp-col">
-        <div class="sp-group-label">${label}</div>
+    // v24: Learn and Practice are two tinted panels, each item a full-width row inside. Rows only ever
+    // stack, so adding an applet or a third worksheet makes a panel taller without moving anything
+    // else; on wide screens the panels sit side by side at a fixed half each (.sp-split).
+    const column = (label, cls, icon, arr) => arr.length ? `<section class="sp-col sp-col-${cls}">
+        <div class="sp-col-head"><span class="sp-col-icon">${icon}</span>${label}</div>
         <div class="sp-cards">${arr.map(i => sectionCardHTML(i, page, model)).join('')}</div>
       </section>` : '';
-    // On wide screens Learn and Practice sit side by side, each getting width in proportion to how
-    // many cards it holds (--sp-cols, read by .sp-body.sp-split in css/styles.css); narrower screens
-    // stack them.
     const both = learn.length && practice.length;
-    const colsStyle = both ? ` style="--sp-cols: minmax(0, ${learn.length}fr) minmax(0, ${practice.length}fr);"` : '';
     const mid = split ? `${page.num || group.key} · part ${group.pages.indexOf(page) + 1} of ${group.pages.length}` : (isRes ? 'Resources' : `Unit ${unitLabel(course, page.unit)}`);
     return `
       <div class="sp-head" style="--unit-color:${color};">
@@ -2173,9 +2194,9 @@
         </div>
         ${hasFiles ? `<div class="sp-fmt"><span>Open files as</span>${fileFormatToggleHTML()}</div>` : ''}
       </div>
-      <div class="sp-body${both ? ' sp-split' : ''}"${colsStyle}>
-        ${column('Learn', learn)}
-        ${column('Practice', practice)}
+      <div class="sp-body${both ? ' sp-split' : ''}">
+        ${column('Learn', 'learn', learnIconSVG, learn)}
+        ${column('Practice', 'practice', practiceIconSVG, practice)}
       </div>
       ${page.items.length ? '' : '<div class="empty-state">Nothing here yet.</div>'}
       ${isRes ? '' : `<div class="pn-bar">${pnLinkHTML(course, prev, -1)}<span class="pn-mid">${mid}</span>${pnLinkHTML(course, next, 1)}</div>`}`;
