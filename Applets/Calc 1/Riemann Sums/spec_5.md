@@ -57,4 +57,4 @@ Let students see *why* a Riemann sum approximates area under a curve, and that t
 ## Open threads / questions
 
 - None currently open. Flag anything I've gotten wrong above so this spec is accurate for the next session.
-- The folder name (`Applets/Calc 1/Reimann Sums/`) and this file's own path keep the "Reimann" misspelling on purpose — the shipped HTML's `launchUrl` in `js/data.js` (both the Calc I and Calc II rows) and this spec's own filename all point at that exact path, so renaming the folder now would be a coordinated multi-file rename, not a typo fix. Worth doing in one dedicated pass if it's ever bothersome, not as a drive-by edit.
+- The folder was spelled `Reimann Sums` until the `Layout-Updates` branch renamed it to `Applets/Calc 1/Riemann Sums/`, updating both `launchUrl` rows in `js/data.js` (Calc I and Calc II) in the same change. Old links to the misspelled path no longer work.

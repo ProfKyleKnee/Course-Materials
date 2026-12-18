@@ -19,9 +19,10 @@ Course-Materials' own runtime and there's no `package.json` anywhere in this rep
 Applets/
 ├── shared/                       Header code every migrated applet loads — see below
 │   ├── applet-header.css
-│   └── applet-header.js
+│   ├── applet-header.js
+│   └── applet-back.js            Points the banner's back link at the launching page — see below
 ├── Calc 1/                       Flat *.html files, no JSX source alongside (predates this system),
-│                                   except Curve Sketching, Newton's Method, and Reimann Sums (below),
+│                                   except Curve Sketching, Newton's Method, and Riemann Sums (below),
 │                                   all three migrated
 │   ├── Curve Sketching/            Migrated — curve-sketching-v13.html is the shipped bundle,
 │   │                                 curve-sketching-v13.jsx + curve-sketching-styles.css the source;
@@ -32,7 +33,7 @@ Applets/
 │   │                                 failureConfigs.js, main.jsx the source (all flat in this same
 │   │                                 folder — see the import-path mismatch note under "Build model"
 │   │                                 below); has its own spec.md
-│   └── Reimann Sums/               Migrated — riemann-sum-applet-standalone_6.html is the shipped
+│   └── Riemann Sums/               Migrated — riemann-sum-applet-standalone_6.html is the shipped
 │                                     bundle, riemann-sum-applet.jsx the source; also cross-listed as a
 │                                     Calculus II applet (same shipped file, two items[] rows — see
 │                                     wiring.md); has its own spec_5.md
@@ -71,7 +72,7 @@ pattern" for why.
 Files named `spec.md` (or a variant like `spec_4.md`) are per-applet logs of settled decisions, open
 threads, and pedagogical goals — read for context, not executed. Not every applet folder has one yet
 (as of this branch, Quadric Surfaces, Partial Derivatives, Lagrange Multipliers, Polar Graphing,
-Taylor Series, Curve Sketching, Newton's Method, and Reimann Sums all do); worth back-filling one when doing
+Taylor Series, Curve Sketching, Newton's Method, and Riemann Sums all do); worth back-filling one when doing
 substantial work on an applet that lacks
 one. Applet-specific facts (design decisions, open threads, pedagogical goals for *that* applet)
 belong in its own `spec.md`, not in this file — this file is only for rules that apply across
@@ -166,7 +167,7 @@ imports — copy the tab files into an actual `tabs/` subdirectory in your scrat
 the real repo files into a `tabs/` folder without checking with Kyle first, since nothing about the
 shipped HTML or this doc assumes that layout.
 
-**Reimann Sums** predates this system's `import`-based/classic-transform-concatenation split
+**Riemann Sums** predates this system's `import`-based/classic-transform-concatenation split
 entirely — its own build pipeline (`tsc --jsx react` plus a hand-rolled recursive-descent expression
 parser standing in for `mathjs`, see its own `spec_5.md` for the full recipe) has nothing to do with
 esbuild. No toolchain assumption from that original pipeline needed to be re-run for the header
@@ -260,10 +261,16 @@ Explorer:
   with no intro/explainer card) need a smaller `Npx` or they'll under-fill and leave dead space below.
 
 ## Header pattern
-Every migrated applet's HTML shell loads only the shared CSS file, for its full-viewport layout
-rules — nothing else is shared HTML/JS anymore:
+Every migrated applet's HTML shell loads the shared CSS file, for its full-viewport layout rules,
+plus one small shared script, `applet-back.js`, that relabels the banner's "← All Applets" link to
+return to the course page the applet was opened from (e.g. "← Section 5.1"). The script reads
+`?from=`/`fromLabel=` off the applet's URL and finds the link by its `href` ending in
+`browse.html#/applets`, so the banner link must keep exactly that href. See
+[wiring.md](wiring.md#wiring-an-applet-into-the-main-site). Every applet that has the banner loads the
+script, migrated or not; a rebuild that rewrites `<head>` must keep the `<script>` line:
 ```html
-<head>...<link rel="stylesheet" href="../../shared/applet-header.css"></head>
+<head>...<link rel="stylesheet" href="../../shared/applet-header.css">
+<script src="../../shared/applet-back.js"></script></head>
 <body>
 <div id="root"></div>
 <script>/* compiled bundle, renders React into #root */</script>

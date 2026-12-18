@@ -54,7 +54,7 @@
   function zipFileName(course, kind, subtype, format) {
     const fmt = format === 'word' ? 'Word' : 'PDF';
     let label;
-    if (kind === 'Worksheet') label = subtype ? `Worksheets (${subtype})` : 'All Worksheets';
+    if (kind === 'Worksheet') label = subtype ? `Worksheets (${subtype === 'Blended' ? 'Advanced' : subtype})` : 'All Worksheets';
     else if (kind === 'LectureGuideNotes') label = 'Lecture Guides-Notes';
     else label = 'All Materials';
     return `${course} - ${label} (${fmt}).zip`.replace(/[\\/]/g, '-');
@@ -154,16 +154,16 @@
             <div class="dl-format-col-head">PDF</div>
             <div class="dl-btn-stack">
               ${dlBtnHTML('All Worksheets', course, 'Worksheet', null, 'pdf')}
-              ${dlBtnHTML('Regular Only', course, 'Worksheet', 'Standard', 'pdf')}
-              ${dlBtnHTML('Blended Only', course, 'Worksheet', 'Blended', 'pdf')}
+              ${dlBtnHTML('Standard Only', course, 'Worksheet', 'Standard', 'pdf')}
+              ${dlBtnHTML('Advanced Only', course, 'Worksheet', 'Blended', 'pdf')}
             </div>
           </div>
           <div>
             <div class="dl-format-col-head">Word</div>
             <div class="dl-btn-stack">
               ${dlBtnHTML('All Worksheets', course, 'Worksheet', null, 'word')}
-              ${dlBtnHTML('Regular Only', course, 'Worksheet', 'Standard', 'word')}
-              ${dlBtnHTML('Blended Only', course, 'Worksheet', 'Blended', 'word')}
+              ${dlBtnHTML('Standard Only', course, 'Worksheet', 'Standard', 'word')}
+              ${dlBtnHTML('Advanced Only', course, 'Worksheet', 'Blended', 'word')}
             </div>
           </div>
         </div>` : `

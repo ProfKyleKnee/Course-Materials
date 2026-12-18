@@ -29,14 +29,14 @@ Two patterns coexist:
   `.hero-stat-icon`, `.hub-divider`.
 - Short prefixed abbreviations for a block's children: `.cd-title` / `.cd-blurb` / `.cd-counts` /
   `.cd-symbol-badge` / `.cd-count-chip` (course-directory), `.ac-eyebrow` / `.ac-title` / `.ac-body`
-  (applet-card), `.rt-title` / `.rt-meta` (related-tile, on the item detail page), `.b-name` /
+  (applet-card), `.sp-head` / `.sp-card` / `.sp-btn` (section page), `.acc-unit` / `.acc-body` /
+  `.sec-row` / `.sec-grp` (course-page accordions), `.lrow-num` / `.lrow-t` (type-page rows), `.b-name` /
   `.b-title` (brand), `.f-col` / `.f-name` / `.f-seal` / `.f-links` / `.f-links-title` (footer),
   `.h-title` / `.h-desc` (hero), `.about-bio-row` / `.about-photo` / `.about-role` /
   `.about-courses` (`about.html`-only, in `css/about.css`).
-- `.pillbox-row`/`.pb-*` (the old tier2 "pick a type" rows) and `.whatsnew-item`/`.wn-*` (the old
-  related-materials rows) have both been removed — tier2's type list and the detail page's related
-  materials now both reuse tile-grid patterns (`.tile-grid`/`.tile` and `.related-tile` respectively)
-  instead.
+- `.pillbox-row`/`.pb-*` (the old tier2 "pick a type" rows), `.whatsnew-item`/`.wn-*` and
+  `.related-tile` (the old detail page's related materials), and the unit-page `.unit-band`/
+  `.unit-item`/`.unit-row` classes have all been removed. tier2's type list reuses `.tile-grid`/`.tile`.
 
 State/modifier classes are bare words appended to the base: `.current`, `.open`, `.visible`,
 `.disabled`, `.reverse`, `.no-sidebar`, `.chip-active`, `.cycling`, `.on-top`, `.pos-front`.

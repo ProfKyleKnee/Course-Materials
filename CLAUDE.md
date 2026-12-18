@@ -138,7 +138,15 @@ by type / Browse by topic" toggle with new unit pages (`#/course-materials/<cour
 `/unit-<n>`, `/resources`), type pages show collapsible per-unit sections (Applets a flat grid), and
 the top-level type pages show a one-row preview per course. Calc I's `Notes/Ch. N` folders were
 renamed to carry unit titles (`Ch. 2 (Limits)`, ...) like Calc II/III's, with `data.js` paths updated
-to match — see `.claude/rules/wiring.md` ("Course landing page toggle, unit pages, and type pages").
+to match. That branch's unit pages and the per-item detail page were then replaced on the
+`Layout-Updates` branch (branched from `main`, not yet merged): a course page opens on "Browse by
+topic" with one accordion per unit listing **section pages** (`#/course-materials/<course>/section-<key>`,
+split sections like 5.2.1–5.2.3 grouped under a nested accordion), each section page showing every
+guide, video, applet and worksheet for that section as cards with direct file buttons and one sliding
+PDF/Word toggle; type pages became light list rows with a Standard / Blended/Honors toggle; old
+`/unit-<n>` and `/item/<id>` links redirect; and search offers section pages first. Video items gained
+`videoCount`/`videoSeconds` (counted off the YouTube playlists). See `.claude/rules/wiring.md`
+("Course landing page, section pages, and type pages").
 
 ---
 
@@ -301,26 +309,30 @@ Type-dependent fields:
 |---|---|
 | `Worksheet` | `subtype: 'Standard' \| 'Blended'`, `worksheetFile`, `solutionsFile`, optional `hasSolutions: false` (suppresses the solutions link) |
 | `LectureGuideNotes` | `guideFile`, `notesFile` — either may be `null` to omit that link |
-| `LectureVideo` | `playlistUrl`, optional `inProgress: true` (see below) |
+| `LectureVideo` | `playlistUrl`, optional `inProgress: true` (see below), `videoCount` + `videoSeconds` (the playlist's number of videos and total runtime, shown as "7 videos · 57 min"; re-pulled from YouTube once a semester as part of the site review — see below) |
 | `Applet` | `launchUrl`, `curve` (an SVG path `d` string used for the card's mini-graph and the dot's `offset-path`) |
 
 An optional `inProgress: true` field on a `LectureVideo` item means the section has been recorded
 but the playlist isn't linked yet (as opposed to a course in `coursesInDevelopment`, which has no
-materials of any kind). It renders an amber "In Progress" pill on the item's card (`cardHTML()` in
-`js/app.js`) and swaps the detail page's disabled-link tooltip to "Video in progress — check back
-soon" instead of the generic "Playlist not yet linked" (`fileLinkHTML()` call in the `detail` render
-branch). Currently only used on Calculus III (29 of its 40 `LectureVideo` items), which has filmed
-far fewer sections than Calculus I/II.
+materials of any kind). It renders an amber "In Progress" pill on the item's card and list row, and
+the item gets no Watch button. Currently only used on Calculus III (29 of its 40 `LectureVideo`
+items), which has filmed far fewer sections than Calculus I/II.
 
-`sectionLabel` is present on most non-Applet items but is **not read by any current code**, except
-as the fallback title text for the section-stripped Blended worksheet titles generated for Calc 1
-(see below).
+**Semester refresh of `videoCount`/`videoSeconds`.** Once a semester, re-pull both numbers for every
+`LectureVideo` item with a real `playlistUrl`. The way that worked: open any `youtube.com` playlist
+page in a browser, then from that page `fetch('/playlist?list=<id>&hl=en')` each playlist ID in
+`js/data.js`, parse the page's `var ytInitialData = {...};` JSON, take the count from its
+`"N videos"` string, and sum each video's duration (the `h:mm:ss` text inside each
+`lockupViewModel`). Check that every playlist's summed video count equals its "N videos" count before
+writing the numbers back — a mismatch means YouTube only sent part of a long playlist.
+
+`sectionLabel` is what section pages, the course-page accordions and the type-page rows show as an
+item's (and a section's) title — see `sectionModel()` in `js/app.js`. A typo in it shows on the site.
 
 An optional `resource: true` field marks an item as *not* belonging to any unit (e.g. Calc 1's
-"Graphs To Know" reference sheet and its "Course Review" packet). `tier3BodyHTML()` (`js/app.js`)
-pulls `resource` items out of the unit computation entirely and renders them in their own
-"Resources" carousel block *after* the last unit's block, rather than grouping them into a
-(nonexistent) unit.
+"Graphs To Know" reference sheet and its "Course Review" packet). Resource items are pulled out of
+the unit grouping entirely: they share one "Resources" section page, an "Extras · Resources"
+accordion on the course page, and a Resources section after the last unit on the type pages.
 
 For courses in `coursesInDevelopment` (Precalculus, Linear Algebra, Discrete, Statistics), every
 file/URL field in the dataset is still a single hand-written placeholder item with `'#'` values —

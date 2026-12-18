@@ -436,11 +436,6 @@
   .rr-label { font-size: 8px; font-weight: 600; fill: var(--muted); font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; }
   .rr-value { font-size: 13px; font-weight: 800; fill: var(--accent); font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; }
 
-  .jump-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .jump-link { font-size: 12.5px; font-weight: 600; color: var(--accent-2); cursor: pointer; padding: 4px 2px; border-bottom: 1px dotted var(--accent-2); }
-  .jump-link:hover { color: var(--accent); }
-  /* ---------- v16: unit chip row doubles as filter/isolate tabs (was scroll-only jump-links) ---------- */
-  .jump-link.chip-active { background: var(--accent); color: #fff; border-bottom: none; border-radius: 14px; padding: 5px 12px; }
   .result-count { font-size: 12.5px; color: var(--eyebrow); margin-bottom: 6px; }
   .empty-group-state { font-size: 13px; color: var(--muted); font-style: italic; padding: 4px 4px 6px; }
 
@@ -489,8 +484,6 @@
   .preview-row { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; padding: 4px 4px 0; margin: -4px -4px 0; }
 
   /* ---------- v21: course+type pages — one collapsible section per unit ---------- */
-  .jump-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--eyebrow); font-weight: 700; align-self: center; }
-  .unit-toolbar { align-items: center; margin-bottom: 18px; }
   .expand-all-btn { margin-left: auto; border: 1px solid var(--border); background: var(--card); color: var(--accent); border-radius: 18px; padding: 6px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
   .expand-all-btn:hover { background: var(--soft); }
   .unit-section-list { display: flex; flex-direction: column; gap: 12px; }
@@ -570,61 +563,158 @@
     .sidebar-card { position: static; text-align: center; }
   }
 
-  .course-info { background: var(--card); border-radius: 20px; padding: 22px 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); }
-  .course-info p { font-size: 14px; color: var(--muted); line-height: 1.55; margin: 0 0 12px; }
-  .course-info .topics { font-size: 13px; color: var(--text); }
-  .course-info .topics b { color: var(--accent); }
-  /* Topics and Who it's for are stacked and left-aligned, one block per line. */
-  /* Inside the page-header band the blurb box drops its own card chrome and sits under a divider,
-     capped in width so the paragraph stays readable on a full-width band. */
-  .page-header .course-info { background: none; box-shadow: none; border-radius: 0; border-top: 1px solid #CDD0EE; padding: 12px 0 0; margin: 14px 0 0; max-width: 760px; }
-  .course-info-cols { display: block; }
-  .course-info-cols .topics + .topics { margin-top: 6px; }
+  /* ---------- v23: course landing page — the course's one-sentence description, inside the
+     page-header band under a divider, capped in width so it stays readable on a full-width band ---------- */
+  .page-header .course-info { border-top: 1px solid #CDD0EE; padding: 12px 0 0; margin: 14px 0 0; max-width: 760px; }
+  .course-info p { font-size: 14px; color: var(--muted); line-height: 1.55; margin: 0; }
 
-  /* ---------- v21: course landing page "Browse by type / Browse by topic" toggle ---------- */
-  .browse-toggle-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-  .browse-toggle { display: inline-flex; background: var(--soft); border-radius: 22px; padding: 4px; }
-  .browse-toggle button { border: 0; background: transparent; padding: 7px 18px; border-radius: 18px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
-  .browse-toggle button.on { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(60,60,90,0.12); }
-  .browse-toggle-hint { font-size: 12.5px; color: var(--muted); }
+  /* ---------- v23: sliding two-way toggle (segHTML() in js/app.js) — Browse by topic/type, PDF/Word,
+     Standard/Blended. Same motion as the applets' own toggles: a white thumb sliding over a soft track
+     on the same 0.32s ease curve. The two halves are equal-width grid columns, so the thumb is always
+     exactly half the track. SEG_SLIDE_MS in js/app.js mirrors the 0.32s. ---------- */
+  .seg { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; background: var(--soft); border-radius: 999px; padding: 3px; vertical-align: middle; }
+  .seg-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: #FFFFFF; border-radius: 999px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1); }
+  .seg[data-i="1"] .seg-thumb { transform: translateX(100%); }
+  .seg button { position: relative; z-index: 1; border: 0; background: none; padding: 8px 18px; border-radius: 999px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color 0.32s cubic-bezier(0.4, 0, 0.2, 1); }
+  .seg[data-i="0"] button:nth-of-type(1), .seg[data-i="1"] button:nth-of-type(2) { color: var(--accent); }
+  .seg-sm button { padding: 5px 13px; font-size: 12.5px; }
+  @media (prefers-reduced-motion: reduce) { .seg-thumb, .seg button { transition: none; } }
+  .browse-toggle-row { margin-bottom: 16px; }
 
-  /* ---------- v21: topic view — one row per unit, colored by the same per-unit palette tier3 uses ---------- */
-  .unit-list { display: flex; flex-direction: column; gap: 12px; }
-  .unit-row { display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; background: var(--card); border-radius: 16px; overflow: hidden; cursor: pointer; box-shadow: 0 1px 3px rgba(60,60,90,0.07); transition: transform 0.15s, box-shadow 0.15s; }
-  .unit-row:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(60,60,90,0.14); }
-  .unit-row-bar { background: var(--unit-color, var(--border)); }
-  .unit-row-resources .unit-row-bar { background: repeating-linear-gradient(45deg, var(--border) 0 6px, transparent 6px 12px); }
-  .unit-row-body { padding: 16px 18px; min-width: 0; }
-  .unit-row-title { font-size: 16px; font-weight: 700; }
-  .unit-row-num { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); margin-right: 10px; }
-  .unit-row-sub { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 4px; }
-  .unit-row-go { display: flex; align-items: center; padding-right: 16px; }
-  .unit-row-go svg { width: 20px; height: 20px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* ---------- v23: course landing page, Browse by topic — one accordion per unit, its section rows
+     inside, and split sections (5.2.1, 5.2.2, ...) under a nested group row. Both levels open with the
+     same grid-template-rows 0fr -> 1fr transition, which animates to the content's real height. The
+     rows' top divider sits on the first row (not on .acc-inner), so a closed body is truly 0px tall. ---------- */
+  .acc-list { display: flex; flex-direction: column; gap: 10px; }
+  .acc-unit { background: var(--card); border-radius: 16px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); border-left: 6px solid var(--unit-color, var(--border)); overflow: hidden; }
+  .acc-unit-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 15px 18px; background: none; border: 0; font-family: inherit; text-align: left; color: var(--text); cursor: pointer; }
+  .acc-unit-btn:hover .acc-unit-name { color: var(--accent); }
+  .acc-unit-num { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .acc-unit-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; }
+  .acc-unit-meta { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .acc-chev svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+  .acc-unit.open > .acc-unit-btn .acc-chev svg, .sec-grp.open > .sec-grp-btn .acc-chev svg { transform: rotate(90deg); }
+  .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .acc-unit.open > .acc-body, .sec-grp.open > .acc-body { grid-template-rows: 1fr; }
+  .acc-inner { min-height: 0; overflow: hidden; }
+  .acc-unit > .acc-body > .acc-inner > :first-child { border-top: 1px solid var(--border); }
+  .acc-unit > .acc-body > .acc-inner > :last-child { margin-bottom: 6px; }
+  .sec-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 18px; background: none; border: 0; font-family: inherit; font-size: inherit; text-align: left; color: var(--text); text-decoration: none; cursor: pointer; }
+  .sec-row:hover { background: var(--soft); }
+  .sec-row:hover .sec-t { color: var(--accent); }
+  .sec-num { width: 52px; flex-shrink: 0; font-size: 13.5px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .sec-num-icon svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 1.6; display: block; }
+  .sec-t { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.35; }
+  .sec-icons { display: flex; gap: 6px; }
+  .sec-icons svg { width: 16px; height: 16px; stroke: var(--eyebrow); fill: none; stroke-width: 1.6; display: block; }
+  .sec-go svg { width: 16px; height: 16px; stroke: var(--muted); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .sec-count { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .sec-grp.open > .sec-grp-btn { background: var(--soft); }
+  .sec-grp-inner { border-left: 2px solid var(--border); margin-left: 44px; }
+  .sec-grp-inner .sec-row { padding-left: 14px; }
+  .sec-grp-inner .sec-t { font-size: 14px; }
 
-  /* ---------- v21: unit page — header, then one band per section with a wrapping tile grid ---------- */
-  .unit-head { border-left: 6px solid var(--unit-color, var(--accent-2)); padding-left: 16px; margin-bottom: 22px; }
-  .unit-eyebrow { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--eyebrow); font-weight: 700; margin-bottom: 4px; }
-  .unit-title { font-size: 26px; font-weight: 700; line-height: 1.2; }
-  .unit-band + .unit-band { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 16px; }
-  .unit-band-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 0 2px 10px; }
-  .unit-band-num { font-size: 13px; font-weight: 700; color: var(--accent); background: var(--soft); padding: 2px 9px; border-radius: 8px; font-variant-numeric: tabular-nums; }
-  .unit-band-title { font-size: 16px; font-weight: 700; }
-  .unit-band-count { margin-left: auto; font-size: 12px; color: var(--muted); }
-  .unit-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-  .unit-item { background: var(--card); border-radius: 16px; padding: 14px 16px; cursor: pointer; box-shadow: 0 1px 3px rgba(60,60,90,0.07); border-top: 4px solid var(--unit-color, transparent); transition: transform 0.15s, box-shadow 0.15s; }
-  .unit-item:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(60,60,90,0.14); }
-  .ui-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .ui-icon { width: 34px; height: 34px; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center; flex: none; }
-  .ui-icon svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .ui-type { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
-  .ui-title { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+  /* ---------- v23: section page — header card (unit-colored edge, section number + title, prev/next
+     pills, the page's one PDF/Word switch), then Learn and Practice card grids ---------- */
+  .sp-head { background: var(--card); border-radius: 16px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); border-left: 6px solid var(--unit-color, var(--accent-2)); padding: 18px 22px; }
+  .sp-head-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+  .sp-head-text { min-width: 0; }
+  .sp-eyebrow { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--eyebrow); font-weight: 700; }
+  .sp-title { margin: 4px 0 0; font-size: 24px; font-weight: 700; line-height: 1.25; }
+  .sp-num { color: var(--accent); margin-right: 10px; font-variant-numeric: tabular-nums; }
+  .sp-fmt { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .pn-pills { display: flex; gap: 6px; flex-shrink: 0; }
+  .pn-link { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .pn-link svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .pn-pills .pn-link { font-size: 12.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .pn-pills .pn-link:hover { background: var(--soft); }
+  /* v24: Learn and Practice are two white panels, each with a header bar and its items as rows
+     split by hairlines. Stacked by default; side by side at a fixed half each once the screen is
+     wide enough. Rows only stack, so a third worksheet or an applet makes its panel taller without
+     shifting any other item. */
+  .sp-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+  @media (min-width: 1100px) { .sp-body.sp-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .sp-col { background: var(--card); border-radius: 16px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); border: 1px solid var(--border); overflow: hidden; }
+  .sp-col-head { display: flex; align-items: center; gap: 9px; padding: 12px 18px; background: var(--bg); border-bottom: 1px solid var(--border); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 800; color: var(--text); }
+  .sp-col-icon { width: 26px; height: 26px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); }
+  .sp-col-icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sp-cards { display: flex; flex-direction: column; }
+  /* A row is a large type icon, a short label ("Standard worksheet", "Videos") with any notes under
+     it, then its buttons on the right — no title repeating the section's name. The buttons drop
+     below the label when the row gets narrow. */
+  .sp-card { padding: 14px 18px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; scroll-margin: 80px; }
+  .sp-card + .sp-card { border-top: 1px solid var(--border); }
+  /* The card an old item link (or a search result) pointed at: a ring that stays, plus a brief tint. */
+  .sp-card-hl { box-shadow: inset 0 0 0 2px var(--accent-2); animation: sp-card-flash 2.4s ease-out; }
+  @keyframes sp-card-flash { from { background: var(--soft); } to { background: var(--card); } }
+  .sp-card-head { display: flex; align-items: center; gap: 14px; flex: 1 1 220px; min-width: 0; }
+  .sp-type-icon { width: 46px; height: 46px; border-radius: 13px; background: var(--soft); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sp-type-icon svg { width: 27px; height: 27px; stroke: var(--accent); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sp-card-text { min-width: 0; }
+  .sp-label { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .sp-label .item-pill, .lrow-t .item-pill { margin-top: 0; vertical-align: 1px; }
+  .sp-label .recent-badge, .lrow-t .recent-badge { vertical-align: 1px; }
+  .sp-note { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .sp-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Every card button is the same soft pill; no one action is styled as primary. */
+  .sp-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; min-height: 36px; border-radius: 10px; background: var(--soft); color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background 0.15s; }
+  .sp-btn:hover { background: #E0E4F8; }
+  .sp-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .sp-btn svg.fill-icon { fill: currentColor; stroke: none; }
+  .sp-btn.disabled { background: var(--bg); color: var(--eyebrow); border: 1px dashed var(--border); cursor: not-allowed; }
+  /* Phone-only previous/next bar, stuck to the bottom of the screen while the cards scroll under it.
+     Its negative side margins cancel .page-shell's side padding so it runs edge to edge. */
+  .pn-bar { display: none; }
 
-  /* sidebar "Jump to section" list on unit pages */
-  .unit-jump { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 16px; text-align: left; }
-  .unit-jump-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--eyebrow); font-weight: 700; margin-bottom: 8px; }
-  .unit-jump-link { display: block; font-size: 13px; line-height: 1.35; padding: 5px 8px; border-radius: 8px; cursor: pointer; }
-  .unit-jump-link:hover { background: var(--soft); color: var(--accent); }
-  .unit-jump-link b { color: var(--accent); margin-right: 6px; font-variant-numeric: tabular-nums; }
+  /* ---------- v23: a course's Worksheets / Lecture Guides / Lecture Videos page — the toggles row,
+     then light list rows inside each unit section, with the file buttons as plain text links ---------- */
+  .type-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .type-toggles { display: flex; gap: 10px; flex-wrap: wrap; }
+  .unit-section > .lrow-list { margin: 0 18px 10px; border-top: 1px solid var(--border); }
+  .lrow { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+  .lrow + .lrow { border-top: 1px solid var(--border); }
+  .lrow-main { display: flex; align-items: baseline; gap: 12px; flex: 1; min-width: 0; color: var(--text); text-decoration: none; }
+  .lrow-main:hover .lrow-t { color: var(--accent); text-decoration: underline; }
+  .lrow-num { width: 88px; flex-shrink: 0; font-size: 13.5px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .lrow-t { font-size: 14px; line-height: 1.35; }
+  .lrow-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .lrow-btns { display: flex; gap: 4px; flex-shrink: 0; }
+  .lrow .sp-btn { background: none; padding: 4px 6px; min-height: 0; font-size: 12.5px; }
+  .lrow .sp-btn:hover { background: none; text-decoration: underline; }
+  .lrow .sp-btn.disabled { background: none; border: 0; }
+
+  /* ---------- v23: phone widths ---------- */
+  @media (max-width: 640px) {
+    .acc-unit-btn, .sec-row { padding-left: 14px; padding-right: 14px; }
+    .acc-unit-meta, .sec-icons { display: none; }
+    .sec-num { width: 46px; }
+    .sec-grp-inner { margin-left: 30px; }
+    .sp-head { padding: 16px 16px; }
+    .sp-title { font-size: 20px; }
+    .pn-pills { display: none; }
+    .pn-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; bottom: 0; z-index: 5; margin: 22px -32px 0; padding: 8px 14px; background: rgba(255,255,255,0.94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-top: 1px solid var(--border); font-size: 13px; }
+    .pn-bar .pn-link { padding: 8px 6px; min-height: 40px; }
+    .pn-mid { color: var(--muted); text-align: center; min-width: 0; }
+    .pn-empty { width: 60px; }
+    .sp-card { padding: 14px; }
+    .sp-btns { width: 100%; }
+    .sp-btns > * { flex: 1; }
+    .sp-btns .sp-btn { justify-content: center; min-height: 44px; width: 100%; }
+    /* The two toggles stack, each full width, so their halves line up with each other. */
+    .type-toggles { flex-direction: column; width: 100%; }
+    .type-toggles .seg { display: grid; width: 100%; }
+    .lrow { flex-wrap: wrap; row-gap: 2px; }
+    .lrow-num { width: auto; min-width: 46px; }
+    .lrow-btns { width: 100%; }
+    .lrow .sp-btn { min-height: 36px; padding-left: 0; padding-right: 12px; }
+    /* Thumb-sized targets: the toggles, Expand all, and each row's topic link (whose own text is
+       only ~19px tall) grow to at least 36px. The row's padding moves onto the link so the row
+       itself stays the same height. */
+    .seg button, .seg-sm button { min-height: 36px; }
+    .expand-all-btn { min-height: 36px; }
+    .lrow { padding: 0; }
+    .lrow-main { padding: 9px 0; min-height: 36px; align-items: center; }
+  }
 
   .detail-card { background: var(--card); border-radius: 20px; padding: 26px 28px; margin-bottom: 28px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); }
   .detail-title { font-size: 22px; font-weight: 700; margin: 6px 0 6px; }
@@ -632,16 +722,6 @@
   .detail-links { display: flex; flex-wrap: wrap; gap: 10px; }
   .file-link { display: inline-flex; align-items: center; gap: 6px; background: var(--soft); color: var(--accent); font-weight: 600; font-size: 13.5px; padding: 10px 16px; border-radius: 12px; transition: background 0.15s; }
   .file-link:hover { background: var(--border); }
-
-  /* ---------- Word downloads on the item detail card: a labeled PDF row above a labeled Word
-     row, with the Word pills in Word blue so the two formats read as different things. The icon
-     is inline SVG, so it needs an explicit stroke here (the global svg rule lives in home.css,
-     which browse.html doesn't load). ---------- */
-  .links-stack { display: flex; flex-direction: column; gap: 14px; }
-  .row-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--eyebrow); font-weight: 600; margin-bottom: 8px; }
-  .file-link.word { background: #E6EEF9; color: #2B579A; }
-  .file-link.word:hover { background: #D3E1F4; }
-  .file-link.word svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
   /* ---------- v17: disabled/placeholder file links + tooltip ---------- */
   .file-link.disabled { background: var(--bg); color: var(--eyebrow); cursor: not-allowed; border: 1px dashed var(--border); }
@@ -658,19 +738,6 @@
     border: 5px solid transparent; border-top-color: #2A2A3D;
   }
   .tooltip-wrap:hover .tooltip-bubble { opacity: 1; }
-
-  .related-block h2 { font-size: 16px; margin-bottom: 12px; }
-  /* Tiles rather than rows — a handful of "other things about this section" reads more like a
-     set of peer options to pick from than a list to scan. Type icon only (no course badge, even
-     though the course name stays in the text) — these can point at material from other courses
-     on the same section, so a single course symbol on the tile would be misleading. */
-  .related-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
-  .related-tile { background: var(--card); border-radius: 16px; padding: 16px; cursor: pointer; box-shadow: 0 1px 3px rgba(60,60,90,0.07); transition: transform 0.15s, box-shadow 0.15s; }
-  .related-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(60,60,90,0.14); }
-  .related-tile .icon-badge { width: 40px; height: 40px; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
-  .related-tile .icon-badge svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 1.6; }
-  .related-tile .rt-title { font-size: 13.5px; font-weight: 600; line-height: 1.35; margin-bottom: 4px; }
-  .related-tile .rt-meta { font-size: 11.5px; color: var(--muted); }
 
   .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 14px; }
 

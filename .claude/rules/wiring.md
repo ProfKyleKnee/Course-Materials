@@ -73,20 +73,16 @@ identically across `js/home.js`, `js/app.js`, and `js/about.js` and must stay in
 banner's structure or the menu's positioning changes.
 
 ## Sidebar alignment
-On the two pages that show `#sidebar-card` (`typeBrowse` and `tier3`, for the three sidebar types —
-see the DOM contract above), `alignSidebarToJumpRow()` in `js/app.js` pushes the sidebar's resting
-position down with an inline `marginTop` so its top edge lines up with the page's `.jump-row` instead
-of the very top of the main column. It measures via `getBoundingClientRect()` deltas rather than
-`offsetTop`, since neither `#page` nor `.page-shell` is a positioned ancestor — `offsetTop` on the
-jump row would otherwise resolve relative to the document, not to the sidebar's own position. It's
-called once after each of those two render branches sets `page.innerHTML`, and again on `window
-resize` (matching the `.page-shell` 900px breakpoint where the sidebar drops below the main column
-instead of sitting beside it, at which point the margin is cleared). `typeBrowse` no longer renders
-a `.jump-row` at all (the course chip filter row was removed from the top-level Applets/Lecture
-Videos pages — see "Course-carousel headers" below), so on that page the function's `if (!jumpRow ...)
-{ sidebar.style.marginTop = ''; return; }` branch always fires and the sidebar just sits at the top
-of the main column; the function still does real work on `tier3` (except Applets, which has no jump row), where the
-Standard/Blended and "Jump to" rows still exist. Unit pages align it to `.unit-head`.
+On every page that shows `#sidebar-card`, `realignSidebar()` (`js/app.js`) calls `alignSidebarTo()` to
+push the sidebar's resting position down with an inline `marginTop`, so its top edge lines up with the
+**first real content block** in the main column rather than the small toggles/controls above it
+(changed on the `Layout-Updates` branch, after the old `.jump-row` anchor made it sit visibly too high):
+`.course-carousel-list` on `typeBrowse`, `.unit-section-list` on `tier3`, `.acc-list` (topic view) or
+`.tile-grid` (type view) on the course landing page, and `.sp-head` on a section page. It measures via
+`getBoundingClientRect()` deltas rather than `offsetTop`, since neither `#page` nor `.page-shell` is a
+positioned ancestor. It runs after each render branch sets `page.innerHTML` and again on `window
+resize`; at the `.page-shell` 900px breakpoint the sidebar drops below the main column and the margin
+is cleared.
 
 ## Course-preview blocks (`typeBrowse` pages)
 There are no carousels anywhere on the site anymore (removed on the `Navigation-Redesign` branch,
@@ -104,37 +100,78 @@ color already means something specific via `--unit-color` on a course's own `tie
 course name and an inline item count (`"N applets"` / `"N worksheets"` etc., singularized for count
 1). The whole per-course block list is wrapped in a `.course-carousel-list` container specifically so
 a hairline divider (`.course-carousel-list > .carousel-block + .carousel-block`) can separate course
-sections from each other. The old `.jump-row` course-chip filter
-row above this list (rendered via `jumpRowHTML()`) was removed from `typeBrowse` entirely — see
-"Sidebar alignment" above for the knock-on effect on sidebar positioning.
+sections from each other.
 
-## Course landing page toggle, unit pages, and type pages
-All added on the `Navigation-Redesign` branch.
-- **Toggle.** The course landing page (`tier2`, `entry: 'course'`) has a "Browse by type / Browse by
-  topic" toggle driven by `state.view` (`'type'` default, `'topic'`). `setLandingView()` also saves the
-  choice to `localStorage` (try/catch-wrapped) and `enterCourse()` reads it back. Topic view is
-  `topicListHTML()`: one row per unit plus a Resources row.
-- **Unit page** (`state.level === 'unit'`, `state.unit` = raw `unitOf()` key or `'resources'`).
-  `unitBands()` builds one band per section; sub-sections (5.2.1, 5.2.2) fold into their parent band,
-  the `X.0` Skills Check placeholder keeps its own un-numbered band, and an item that lists several
-  sections appears in every band it covers (`itemBandKeysInUnit()`) — this also drives the counts in
-  the topic list. Band titles come from `sectionLabel` (`bandTitleOf()`). The sidebar keeps the course
-  Download Everything box and adds a "Jump to section" list.
-- **Routes** (`stateFromHash()` / `statePath()`): `#/course-materials/<course>/topics`, `/unit-<n>`,
-  `/resources`. `<n>` is the unit number students see (`unitLabel()`), mapped back to the raw key by
-  `unitFromLabel()`, so Calc I's Unit 1 is `unit-1` though it's Chapter 2 internally.
+## Course landing page, section pages, and type pages
+Rebuilt on the `Layout-Updates` branch (replacing the `Navigation-Redesign` branch's unit pages and
+the old per-item detail page), so a single Blackboard link to a course page reaches any file in a
+couple of clicks.
+- **Course landing page** (`tier2`, `entry: 'course'`). Opens on "Browse by topic" every time (no
+  longer remembered in `localStorage` — it's the page a Blackboard link lands on); "Browse by type"
+  (the four type tiles) is `state.view === 'type'` at `.../types`. The two are a sliding toggle
+  (`segHTML()`). The header's description is one sentence (`courseInfo[c].blurb`; the old Topics and
+  "Who it's for" lines are gone). Topic view is `unitAccordionHTML()`: one accordion per unit (plus an
+  "Extras · Resources" one), each listing its section pages; split sections sit under a nested group
+  row. One unit and one group open at a time (`toggleAccUnit()`/`toggleSecGroup()`), recorded as
+  `state.openUnit`/`state.openGroup` with `history.replaceState`, so returning from a section page
+  finds the same accordion open.
+- **Section model** (`sectionModel(course)`, cached per course). Every section key that appears in a
+  course's non-resource `items[].sections` gets a page, except a parent of split parts (5.5 over
+  5.5.1/5.5.2), which is only a heading unless it has its own Lecture Guide (Calc II's 5.4 Summary is
+  the only one). An item appears on every page it covers: its own sections, plus every part of a
+  heading section it lists ("Covers all of 5.5"). `coverNote()` writes the "Also covers 5.2.3" /
+  "Covers all of 5.2 and 5.3" line. Page titles come from the page's own Lecture Guide `sectionLabel`
+  when there is one, else the label most single-section items agree on. Group titles come from
+  `groupTitles` in `js/app.js` (hand-written, keyed by parent section number). Section numbers are
+  never renamed, since the YouTube videos use them. `X.0` (Skills Check) and `X.999` (review packet)
+  are real pages with no number shown. Course-wide `resource: true` items share one `resources` page.
+- **Section page** (`state.level === 'section'`, `sectionPageHTML()`): header card (unit color, number,
+  title, prev/next, the page's one PDF/Word toggle), then Learn (guides, videos, applets) and Practice
+  (worksheets, plus a Skills Check's practice set) as two neutral white panels, each with a grey
+  header bar and its items as hairline-split rows (a blue/green tinted version was tried and rejected),
+  side by side at a fixed half each at ≥1100px
+  and stacked below that. Each item is a full-width row inside its panel, and rows only ever stack, so
+  an applet or a third worksheet makes a panel taller without moving any other card (an earlier
+  card-grid version, with columns sized by card count, reflowed as items were added). Rows carry no title repeating the section's name: a large `typeIconSVG`
+  icon, a label (`cardLabelOf()`: "Guide & Notes", "Videos", or for worksheets `practiceKind()`'s
+  Standard / Summary / Review / Advanced — Summary is a Standard worksheet spanning more than a section that
+  also has its own; Review is an item marked `review: true` in `js/data.js`, whose `reviewNote`
+  replaces the usual "Covers all of" line (only Calc I's Integration Review, filed under `5.5` so it
+  shows on 5.5.1 and 5.5.2 — there is no section 5.9); Advanced is every `subtype: 'Blended'` one, with a small Blended/Honors tag), any
+  notes, then buttons. Only applets and Resources-page items keep their titles. Students see
+  "Advanced" everywhere for Blended worksheets (type-page switch, bulk-download buttons, ZIP names,
+  item titles); `subtype: 'Blended'` stays the data value. Each card has at most two buttons (`itemButtonsHTML()`).
+  The PDF/Word choice (`fileFormat`, saved in `localStorage` as `cm-file-format`) swaps every
+  `[data-pdf]` button in place (`setFileFormat()`); Word buttons point at the `.docx` twin and are
+  disabled for paths in `noWordFiles`. Video cards show `videoCount`/`videoSeconds` (see §3 of
+  CLAUDE.md). Prev/next walk every page of the course in order, labeled "Section 2.3.2" (or the page
+  title for unnumbered pages — `pageNavLabel()`): header pills on desktop, a sticky
+  bottom `.pn-bar` at ≤640px. `state.highlight` rings one card (old item links, search results,
+  resource rows).
+- **Routes** (`stateFromHash()` / `statePath()`): `#/course-materials/<course>/section-<key>` (e.g.
+  `section-5.2.2`, `section-2.0`, `section-resources`). Old links still work: `/item/<id>` opens the
+  item's first section page with its card highlighted; `/unit-<n>`, `/resources` and `/topics` open
+  the course page (with that unit open); `section-<parent>` for a heading opens the course page with
+  that group open. `<n>` in `/unit-<n>` is the unit number students see (`unitLabel()`), mapped back by
+  `unitFromLabel()`.
+- **Search** offers section pages first: a number matches every page whose number is or starts with it
+  (`sectionSearchMatches()` in `js/app.js`; `sectionResults()` in `js/search.js` does the same off raw
+  `items[]` for `index.html`/`about.html`, linking to `section-<key>`). Item results open the item's
+  section page.
 - **Unit titles** come from `unitTitles` in `js/app.js`, which mirrors the chapter folder names under
   `Course Materials/<Course>/Notes/` — rename a folder and this map and the `data.js` paths together.
 - **Type pages** (`tier3`): `tier3BodyHTML()` renders one `<details class="unit-section">` per unit
-  (closed by default; Resources last, open) with a "Jump to" row and an Expand all/Collapse all
-  button. Open state lives in the `unitSectionOpen` map so the Standard/Blended filter's re-render
-  doesn't reset it. Applets are the exception: a flat `.applet-grid` with no units. A visit to
-  `.../unit-N` (`isolatedUnit`) opens and scrolls to that unit rather than hiding the others.
+  (closed by default; Resources last) holding light `.lrow` rows — section range, topic (links to the
+  section page), and the same file buttons styled as text links. Above them: a Standard / Blended/Honors
+  toggle (Calc I/II worksheets only — `worksheetSubtypeSplitCourses` in `js/downloads.js`; defaults to
+  Standard), the PDF/Word toggle (not on videos), and Expand all/Collapse all. On phones the toggles
+  stack full width. Open state lives in `unitSectionOpen` so the filter's re-render doesn't reset it.
+  Applets are a flat `.applet-grid`. A visit to `.../unit-N` (`isolatedUnit`) opens and scrolls to that unit.
 
 ## Unit grouping and labeling overrides
 `unitOf(item)` (`js/app.js`) derives an item's unit purely from `sections[0]`'s leading chapter
-number — every `tier3` unit section, the "Jump to" row, and `isolateUnit()`
-state all key off its raw return value (the unit pages use `unitOfSection()` per section instead), so a course whose textbook chapters don't line up 1:1 with
+number — every `tier3` unit section and the `isolatedUnit` route key off its raw return value (section
+pages and the course-page accordions use `unitOfSection()` per section instead), so a course whose textbook chapters don't line up 1:1 with
 its taught units needs one of two different override mechanisms depending on *what* is misaligned:
 
 - **Relabel only** (`unitLabelOverrides`, keyed by course): the chapter numbers already group
@@ -198,7 +235,7 @@ photo, and `about.html` uses it again for its own photo. All references are docu
    would need updating if a course were renamed. Renaming a course is a multi-file change: every
    `items[].course` value in `js/data.js` must match `courseOrder` exactly, any
    `coursesInDevelopment` entry for that course must be renamed too, and `js/app.js`'s `courseInfo`
-   (blurb/topics/audience) and `courseSymbol` (the per-course glyph badge) objects are keyed by the
+   (blurb) and `courseSymbol` (the per-course glyph badge) objects are keyed by the
    same course strings, so both need a matching key rename too. `index.html`'s Applets/Lecture
    Videos spotlight descriptions also name specific courses in prose and don't update automatically.
 4. **Footer date.** `index.html` and `about.html` both hardcode `Site last updated: Aug 2, 2026`.
@@ -229,8 +266,17 @@ so double-check a new item's `sections` value against that topic's existing
 `window.open(..., '_blank')` — specifically so the browser's own back button returns to wherever the
 user launched the applet from (the Applets grid, a course's unit carousel, etc.) instead of leaving
 an orphaned tab. Each migrated applet's own "All Applets" banner link (see
-[applets.md](applets.md#header-pattern)) is a second, independent way back to `browse.html#/applets`
-specifically, regardless of where the user actually came from.
+[applets.md](applets.md#header-pattern)) is a second way back. By default it goes to
+`browse.html#/applets`, but when the applet is opened from a course page, `appletHref()` (`js/app.js`,
+used by `appletCardHTML()`, the section page's "Open applet" button and `launchApplet()`) appends
+`?from=<statePath>&fromLabel=<label>` — "Section 5.1" from a section page, "Calculus II Applets"
+from a course's Applets page, the course name from a course landing page; nothing from the
+top-level Applets page. `Applets/shared/applet-back.js`, loaded in every applet's `<head>`, then
+rewrites the banner link's href and text to match ("← Section 5.1"). It only accepts a `from` that
+looks like a site route (`/[A-Za-z0-9/._-]*`). A new applet must load that script too (see
+[applets.md](applets.md#header-pattern)). Local testing gotcha: `npx serve`'s clean-URL redirect
+(`.html` → no extension) drops the query string, so test with the extensionless URL; GitHub Pages
+serves `.html` directly and keeps it.
 
 `appletCardHTML()` (`js/app.js`) itself renders the Applets-grid/carousel tile as a real `<a
 href="launchUrl">` (not a `<div onclick="launchApplet(...)">`) whenever `launchUrl` is a real URL,
