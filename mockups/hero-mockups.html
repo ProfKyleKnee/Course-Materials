@@ -21,7 +21,7 @@
   /* ================= A: split hero + stat bar ================= */
   .a-hero { position: relative; background: #FFFFFF; overflow: hidden; border-bottom: 1px solid var(--border); }
   .a-grid { position: absolute; inset: 0; background-image: linear-gradient(#EEF0FA 1px, transparent 1px), linear-gradient(90deg, #EEF0FA 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(90deg, transparent 0%, #000 55%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%); }
-  .a-inner { position: relative; max-width: 1240px; margin: 0 auto; padding: 56px 32px 92px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .a-inner { position: relative; max-width: 1240px; margin: 0 auto; padding: 40px 32px 80px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; }
   .a-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-2); }
   .a-title { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; margin: 10px 0 16px; color: #1E2550; }
   .a-title em { font-style: normal; color: var(--accent); }
@@ -32,9 +32,10 @@
   .a-figure { background: #FFFFFF; border-radius: 20px; box-shadow: 0 20px 50px rgba(40,50,120,0.16), 0 2px 6px rgba(40,50,120,0.06); border: 1px solid var(--border); overflow: hidden; }
   .a-fig-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: #FAFAFD; font-size: 12px; color: var(--muted); font-weight: 600; }
   .a-fig-bar i { width: 9px; height: 9px; border-radius: 50%; background: #DDE0EE; display: inline-block; }
-  .a-fig-bar span { margin-left: 8px; }
+  .a-fig-bar span { margin-left: 2px; }
+  .a-fig-bar .a-fig-open { margin-left: auto; color: var(--accent); }
   .a-fig-body { padding: 14px 18px 18px; }
-  .a-fig-body svg { width: 100%; height: auto; display: block; }
+  .a-fig-body svg { width: 100%; height: auto; display: block; max-height: 230px; }
   .a-fig-cap { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
   .a-fig-cap b { color: var(--accent); }
   .a-stats { position: relative; max-width: 1080px; margin: -52px auto 0; background: #FFFFFF; border-radius: 18px; box-shadow: 0 12px 34px rgba(40,50,120,0.12); border: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); }
@@ -119,13 +120,13 @@
   <div class="a-grid"></div>
   <div class="a-inner">
     <div>
-      <div class="a-eyebrow">Calculus I · II · III</div>
+      <div class="a-eyebrow">Learn · Practice · Explore</div>
       <h1 class="a-title">Teaching <em>Materials</em> Hub</h1>
       <div class="a-desc">Applets, worksheets, lecture guides, and videos for every course, organized section by section so you can find exactly what today's class covered.</div>
       <div class="a-ctas"><a class="btn-p">Browse by Course →</a><a class="btn-s">Explore Applets</a></div>
     </div>
     <div class="a-figure">
-      <div class="a-fig-bar"><i></i><i></i><i></i><span>Secant-to-Tangent Line Explorer</span></div>
+      <div class="a-fig-bar"><span>Secant-to-Tangent Line Explorer</span><span class="a-fig-open">Open applet →</span></div>
       <div class="a-fig-body">
         <svg viewBox="0 0 420 230">
           <g stroke="#EEF0FA" stroke-width="1">
@@ -191,6 +192,12 @@
   document.querySelector('[data-stats="a"]').innerHTML = stats.map(([k, n, l]) => `<div class="a-stat"><div class="st-icon">${icon(k)}</div><div><div class="a-num">${n}</div><div class="a-lbl">${l}</div></div></div>`).join('');
   document.querySelector('[data-stats="b"]').innerHTML = stats.map(([k, n, l]) => `<div class="b-stat"><div class="st-icon">${icon(k)}</div><div class="b-num">${n}</div><div class="b-lbl">${l}</div></div>`).join('');
   document.querySelector('[data-stats="c"]').innerHTML = stats.map(([k, n, l]) => `<div class="c-stat"><div class="c-num">${n}</div><div class="c-lbl">${l}</div></div>`).join('');
+  // count-up, same idea as renderHeroStats() in js/home.js
+  document.querySelectorAll('.a-num, .b-num, .c-num').forEach(el => {
+    const end = +el.textContent, t0 = performance.now(), dur = 1200;
+    const step = t => { const p = Math.min(1, (t - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
 </script>
 </body>
 </html>
