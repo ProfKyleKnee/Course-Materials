@@ -1986,6 +1986,7 @@
   // the page it's on. A parent section that has no page of its own reads as "all of 5.5".
   function coverNote(item, page, model) {
     const secs = item.sections || [];
+    if (item.reviewNote) return item.reviewNote;
     if (page.key === 'resources' || (secs.length === 1 && secs[0] === page.key)) return '';
     const list = arr => arr.length <= 2 ? arr.join(' and ') : arr.slice(0, -1).join(', ') + ', and ' + arr[arr.length - 1];
     if (secs.includes(page.key)) return 'Also covers ' + list(secs.filter(s => s !== page.key).map(s => model.byKey[s] ? s : 'all of ' + s));
@@ -2098,18 +2099,21 @@
   //             ...) gets its combined one here instead, with an "Also covers" note.
   //   Summary   a Standard worksheet spanning more than this section, on a section that also has its
   //             own (Calc I's 5.5 Substitution sheet on 5.5.1).
+  //   Review    a worksheet marked review: true in js/data.js (Calc I's Integration Review, on every
+  //             5.5 part), with its own reviewNote in place of the usual "Covers all of" line.
   //   Advanced  every Blended/Honors worksheet (subtype 'Blended').
   // A Skills Check's practice set is Practice too. Titles stay only where nothing else would say what
   // the card is: applet names, and the items on a course's Resources page. ----------
   function practiceKind(i, page) {
     if (i.subtype === 'Blended') return 'advanced';
+    if (i.review) return 'review';
     if (i.type !== 'Worksheet' || page.key === 'resources') return 'standard';
     const onlyHere = i.sections.length === 1 && i.sections[0] === page.key;
     const hasOwn = page.items.some(w => w.type === 'Worksheet' && w.subtype !== 'Blended' && w.sections.length === 1 && w.sections[0] === page.key);
     return (onlyHere || !hasOwn) ? 'standard' : 'summary';
   }
-  const practiceKindRank = { standard: 0, summary: 1, advanced: 2 };
-  const practiceKindLabel = { standard: 'Standard worksheet', summary: 'Summary worksheet', advanced: 'Advanced worksheet' };
+  const practiceKindRank = { standard: 0, summary: 1, review: 2, advanced: 3 };
+  const practiceKindLabel = { standard: 'Standard worksheet', summary: 'Summary worksheet', review: 'Review worksheet', advanced: 'Advanced worksheet' };
   function isSkillsCheckItem(i) { return i.type === 'LectureGuideNotes' && isSkillsCheckKey((i.sections || [''])[0]); }
   function isPracticeItem(i) { return i.type === 'Worksheet' || isSkillsCheckItem(i); }
   function cardLabelOf(i, page) {

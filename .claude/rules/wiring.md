@@ -134,8 +134,10 @@ couple of clicks.
   an applet or a third worksheet makes a panel taller without moving any other card (an earlier
   card-grid version, with columns sized by card count, reflowed as items were added). Rows carry no title repeating the section's name: a large `typeIconSVG`
   icon, a label (`cardLabelOf()`: "Guide & Notes", "Videos", or for worksheets `practiceKind()`'s
-  Standard / Summary / Advanced — Summary is a Standard worksheet spanning more than a section that
-  also has its own; Advanced is every `subtype: 'Blended'` one, with a small Blended/Honors tag), any
+  Standard / Summary / Review / Advanced — Summary is a Standard worksheet spanning more than a section that
+  also has its own; Review is an item marked `review: true` in `js/data.js`, whose `reviewNote`
+  replaces the usual "Covers all of" line (only Calc I's Integration Review, filed under `5.5` so it
+  shows on 5.5.1 and 5.5.2 — there is no section 5.9); Advanced is every `subtype: 'Blended'` one, with a small Blended/Honors tag), any
   notes, then buttons. Only applets and Resources-page items keep their titles. Students see
   "Advanced" everywhere for Blended worksheets (type-page switch, bulk-download buttons, ZIP names,
   item titles); `subtype: 'Blended'` stays the data value. Each card has at most two buttons (`itemButtonsHTML()`).

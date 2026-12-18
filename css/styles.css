@@ -693,7 +693,7 @@
     .sp-title { font-size: 20px; }
     .pn-pills { display: none; }
     .pn-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; bottom: 0; z-index: 5; margin: 22px -32px 0; padding: 8px 14px; background: rgba(255,255,255,0.94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-top: 1px solid var(--border); font-size: 13px; }
-    .pn-bar .pn-link { padding: 8px 6px; }
+    .pn-bar .pn-link { padding: 8px 6px; min-height: 40px; }
     .pn-mid { color: var(--muted); text-align: center; min-width: 0; }
     .pn-empty { width: 60px; }
     .sp-card { padding: 14px; }
@@ -707,6 +707,13 @@
     .lrow-num { width: auto; min-width: 46px; }
     .lrow-btns { width: 100%; }
     .lrow .sp-btn { min-height: 36px; padding-left: 0; padding-right: 12px; }
+    /* Thumb-sized targets: the toggles, Expand all, and each row's topic link (whose own text is
+       only ~19px tall) grow to at least 36px. The row's padding moves onto the link so the row
+       itself stays the same height. */
+    .seg button, .seg-sm button { min-height: 36px; }
+    .expand-all-btn { min-height: 36px; }
+    .lrow { padding: 0; }
+    .lrow-main { padding: 9px 0; min-height: 36px; align-items: center; }
   }
 
   .detail-card { background: var(--card); border-radius: 20px; padding: 26px 28px; margin-bottom: 28px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); }
