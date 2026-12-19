@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home hero mockups, round 2</title>
+<!-- Throwaway mockups for the homepage-layout-experimenting branch. Not linked from the site.
+     Six options: A1 (Option A as it was) and A3 (rotating applet stack) held, then four
+     iterations. Loads the site's real stylesheets and scripts, so the spotlight animations
+     (css/home.css + js/home.js) and every applet tile animation (tileSVG() in js/app.js) are the
+     real ones. The page is built before js/home.js runs, so home.js wires up the card shuffle on
+     every course-card stack itself. js/app.js renders the browse page into a hidden stub. -->
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/home.css">
+<style>
+  .mk-label { background: #1F2333; color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; padding: 10px 32px; margin-top: 50px; }
+  .mk-label:first-of-type { margin-top: 0; }
+  .mk-label span { font-weight: 400; color: #B8BCD6; margin-left: 10px; }
+  .mk-under { max-width: 1240px; margin: 0 auto; padding: 30px 32px 10px; color: var(--muted); font-size: 13px; }
+  .mk-under b { color: var(--text); font-size: 18px; display: block; margin-bottom: 6px; }
+  .mk-stub { display: none; }
+
+  /* ================= hero (Option A) ================= */
+  .a-hero { position: relative; background: #FFFFFF; overflow: hidden; border-bottom: 1px solid var(--border); }
+  .a-grid { position: absolute; inset: 0; background-image: linear-gradient(#EEF0FA 1px, transparent 1px), linear-gradient(90deg, #EEF0FA 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(90deg, transparent 0%, #000 55%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%); }
+  .a-inner { position: relative; max-width: 1240px; margin: 0 auto; padding: 40px 32px 80px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .a-inner.big-fig { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 40px; }
+  .a-inner.centered { grid-template-columns: minmax(0, 1fr); text-align: center; gap: 22px; padding-top: 30px; padding-bottom: 76px; }
+  .a-inner.centered .a-desc { margin: 0 auto; }
+  .a-inner.centered .a-ctas { justify-content: center; }
+  .centered-grid { mask-image: radial-gradient(ellipse at 50% 70%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 50% 70%, #000 30%, transparent 75%); }
+  .a-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-2); }
+  .a-title { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; margin: 10px 0 16px; color: #1E2550; }
+  .a-title em { font-style: normal; color: var(--accent); }
+  .a-desc { font-size: 16px; line-height: 1.6; color: #4A4F68; max-width: 520px; }
+  .a-ctas { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+  .btn-p { background: var(--accent); color: #FFFFFF; padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 6px 16px rgba(59,79,194,0.28); }
+  .btn-s { background: #FFFFFF; color: var(--accent); padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none; border: 1px solid var(--border); }
+  .a-figure { background: #FFFFFF; border-radius: 20px; box-shadow: 0 20px 50px rgba(40,50,120,0.16), 0 2px 6px rgba(40,50,120,0.06); border: 1px solid var(--border); overflow: hidden; }
+  .a-fig-bar { display: flex; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); background: #FAFAFD; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .a-fig-bar .a-fig-open { margin-left: auto; color: var(--accent); }
+  .a-fig-body { padding: 14px 18px 18px; }
+  .a-fig-body svg { width: 100%; height: auto; display: block; max-height: 230px; }
+  .a-fig-cap { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .a-fig-cap b { color: var(--accent); }
+
+  /* ================= counter bar (A1, A3) ================= */
+  .a-stats { position: relative; max-width: 1080px; margin: -52px auto 0; background: #FFFFFF; border-radius: 18px; box-shadow: 0 12px 34px rgba(40,50,120,0.12); border: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); }
+  .a-stat { display: flex; align-items: center; gap: 14px; padding: 20px 22px; }
+  .a-stat + .a-stat { border-left: 1px solid var(--border); }
+  .a-stat .st-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--soft); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .a-stat .st-icon svg { width: 22px; height: 22px; }
+  .a-num { font-size: 26px; font-weight: 800; color: #1E2550; line-height: 1; font-variant-numeric: tabular-nums; }
+  .a-lbl { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+
+  /* ================= A4/A7: merged counter cards (count + animation + link in one card) ================= */
+  /* Each card is a .spotlight, so the homepage hover animations (card shuffle, ripple, video
+     scribble) fire on it exactly as they do on index.html. */
+  .mc-row { position: relative; max-width: 1180px; margin: -58px auto 0; padding: 0 32px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .mc-row .spotlight { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; margin: 0; max-width: none; background: #FFFFFF; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; text-decoration: none; color: inherit; box-shadow: 0 12px 30px rgba(40,50,120,0.10); transition: transform 0.2s, box-shadow 0.2s; }
+  .mc-row .spotlight:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(40,50,120,0.16); }
+  .mc-row .spotlight-media, .mc-row .spotlight-media-circle { width: 100%; height: 92px; border-radius: 0; }
+  .mc-row .spotlight-media svg { width: 40%; height: 74%; }
+  .mc-body { padding: 12px 16px 14px; text-align: center; }
+  .mc-num { font-size: 28px; font-weight: 800; color: #1E2550; line-height: 1; font-variant-numeric: tabular-nums; }
+  .mc-lbl { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 4px; }
+  .mc-desc { font-size: 12px; line-height: 1.4; color: var(--muted); margin-top: 5px; }
+  .mc-go { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 6px; }
+
+  /* ================= A5/A6: slim clickable counter bar with a mini animation per cell ================= */
+  .sb-row { position: relative; max-width: 1140px; margin: -46px auto 0; background: #FFFFFF; border-radius: 18px; box-shadow: 0 12px 34px rgba(40,50,120,0.12); border: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); overflow: hidden; }
+  .sb-row .spotlight { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 16px 16px; margin: 0; max-width: none; text-decoration: none; color: inherit; transition: background 0.15s; }
+  .sb-row .spotlight + .spotlight { border-left: 1px solid var(--border); }
+  .sb-row .spotlight:hover { background: #F7F8FD; }
+  .sb-row .spotlight-media, .sb-row .spotlight-media-circle { width: 66px; height: 66px; border-radius: 16px; flex-shrink: 0; }
+  .sb-row .spotlight-media svg { width: 68%; height: 68%; }
+  .sb-row .mc-num { font-size: 27px; }
+  .sb-row .mc-lbl { white-space: nowrap; letter-spacing: 0.03em; }
+  .sb-row .mc-lbl { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 3px; }
+
+  /* ================= applet stack (A3-A6) ================= */
+  .deck { position: relative; }
+  /* Every card sits in the same spot; data-pos decides where it shows in the pile. 0 is the
+     front, 1 and 2 peek out behind it, anything further back is hidden. */
+  .deck-slot { position: absolute; left: 0; right: var(--peek2); top: var(--peek2); transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s ease; }
+  /* tile heights shrink on short screens so the counters below stay on the first screen */
+  .deck { --peek1: 22px; --peek2: 44px; --tile-h: clamp(150px, calc(100vh - 480px), 232px); }
+  .deck.deck-l { --tile-h: clamp(170px, calc(100vh - 430px), 300px); }
+  /* the caption under the stack takes ~26px, so the tile gives that back to keep the counters on screen */
+  .deck.with-cap { --tile-h: clamp(150px, calc(100vh - 506px), 232px); }
+  .deck.deck-l.with-cap { --tile-h: clamp(170px, calc(100vh - 456px), 300px); }
+  /* Caption under the (unclickable) stack: says it's a preview, and gives the one link people want.
+     Sits under the front card only (the cards behind peek out to the right by --peek2). */
+  .deck-cap { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 44px 0 0; font-size: 12.5px; color: var(--muted); }
+  .deck-cap .dc-dots { display: inline-flex; gap: 4px; }
+  .deck-cap .dc-dots i { width: 5px; height: 5px; border-radius: 50%; background: #C9CEEA; }
+  .deck-cap .dc-dots i:first-child { background: var(--accent); }
+  .deck-cap a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .deck-cap a:hover { text-decoration: underline; }
+  .deck.deck-wide { --peek1: 14px; --peek2: 28px; --tile-h: 170px; max-width: 900px; margin: 0 auto; width: 100%; }
+  .deck.deck-flat { --peek1: 0px; --peek2: 0px; --tile-h: 150px; }
+  .deck-slot[data-pos="0"] { z-index: 4; transform: none; opacity: 1; }
+  .deck-slot[data-pos="1"] { z-index: 3; transform: translate(var(--peek1), calc(-1 * var(--peek1))); opacity: 0.9; }
+  .deck-slot[data-pos="2"] { z-index: 2; transform: translate(var(--peek2), calc(-1 * var(--peek2))); opacity: 0.6; }
+  .deck-slot[data-pos="far"] { z-index: 1; transform: translate(var(--peek2), calc(-1 * var(--peek2))); opacity: 0; pointer-events: none; }
+  .deck-slot[data-pos="out"] { z-index: 5; transform: translate(-60px, 24px) rotate(-6deg); opacity: 0; pointer-events: none; }
+  /* a single-card deck (A7) just crossfades: nothing peeks out behind it */
+  .deck-flat .deck-slot[data-pos="1"], .deck-flat .deck-slot[data-pos="2"] { opacity: 0; }
+  .deck-flat .deck-slot[data-pos="out"] { transform: none; }
+  .deck-slot:not([data-pos="0"]) .dk-card { pointer-events: none; }
+  /* Image-style card: a title bar over the applet's own tile animation. Still an .applet-card, so
+     its animation hooks fire; this overrides the Applets-page card box (padding, colored edge). */
+  .deck-slot .dk-card { display: block; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 20px; background: #FFFFFF; overflow: hidden; text-decoration: none; color: inherit; box-shadow: 0 20px 50px rgba(40,50,120,0.16), 0 2px 6px rgba(40,50,120,0.06); }
+  .deck-slot .dk-card:hover { transform: none; }
+  .dk-bar { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--border); background: #FAFAFD; font-size: 13px; font-weight: 700; color: var(--text); text-align: left; }
+  .dk-bar span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dk-bar .dk-open { margin-left: auto; color: var(--accent); font-weight: 600; font-size: 12px; white-space: nowrap; }
+  .dk-tile { overflow: hidden; padding: 18px 26px 20px; background: linear-gradient(180deg, #FFFFFF, #F7F8FD); }
+  .dk-tile svg { display: block; width: 100%; height: var(--tile-h); overflow: visible; }
+  /* the tiles' strokes were sized for a ~130px-wide icon; keep them at that on-screen weight */
+  .dk-tile svg * { vector-effect: non-scaling-stroke; }
+  /* ...except the two paths that draw themselves in with a dash offset (polar rose, curve sketch):
+     with non-scaling-stroke the dash is measured in screen pixels, not the path's own length, so the
+     reveal runs out of step with the path. Scale them normally and thin the stroke by the tile's
+     zoom (--s, set per tile in JS) instead. */
+  .dk-tile svg .pr-rose { vector-effect: none; stroke-width: calc(2px / var(--s, 1)); }
+  .dk-tile svg .cs-poly { vector-effect: none; stroke-width: calc(3.2px / var(--s, 1)); }
+  .dk-card { cursor: default; }
+  /* cards behind the front one show as blank edges, not overlapping titles */
+  .dk-card > * { transition: opacity 0.5s ease; }
+  .deck-slot:not([data-pos="0"]) .dk-card > * { opacity: 0; }
+  /* ---------- A4/A5: a strip of the applet's own controls beside its tile ----------
+     The tiles are square, so a wide card leaves empty space beside them. These controls copy each
+     applet's real UI (function pill, sliders, tabs, readouts); where the tile's math allows, the
+     values move with the tile's animation. They're a picture of the applet, not working inputs. */
+  .with-ui .dk-tile { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: center; padding: 14px 18px 16px; }
+  .dk-ui { display: flex; flex-direction: column; gap: 10px; min-width: 0; text-align: left; font-size: 12px; color: var(--text); }
+  .ui-lbl { font-size: 9.5px; letter-spacing: 0.9px; text-transform: uppercase; font-weight: 700; color: var(--eyebrow); margin-bottom: 4px; }
+  .ui-fn { display: flex; align-items: stretch; font-size: 12px; }
+  .ui-fn .ui-pre { background: #EFEFFA; border: 1px solid var(--border); border-right: none; border-radius: 14px 0 0 14px; color: var(--accent); font-weight: 600; padding: 5px 9px; white-space: nowrap; }
+  .ui-fn .ui-in { flex: 1; min-width: 0; background: #FFFFFF; border: 1px solid var(--border); border-radius: 0 14px 14px 0; padding: 5px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ui-sl-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .ui-sl-top b { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .ui-track { position: relative; height: 5px; border-radius: 3px; background: #E3E6F6; margin: 7px 6px 2px; }
+  .ui-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); }
+  .ui-thumb { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(40,50,120,0.25); }
+  .ui-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ui-chips span { border: 1px solid var(--border); border-radius: 14px; padding: 3px 9px; font-size: 11px; color: var(--muted); background: #FFFFFF; transition: background 0.3s, color 0.3s; }
+  .ui-chips span.on { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .ui-seg { display: flex; background: #EEF0F8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .ui-seg span { flex: 1; text-align: center; padding: 4px 6px; border-radius: 8px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: background 0.3s, color 0.3s; }
+  .ui-seg span.on { background: #FFFFFF; color: var(--accent); box-shadow: 0 1px 3px rgba(40,50,120,0.15); }
+  .ui-read { background: var(--soft); border-radius: 10px; padding: 7px 10px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 12px; }
+  .ui-read span { color: var(--muted); }
+  .ui-read b { color: #1E2550; font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* ---------- Worksheets: a pencil writes three lines on the sheet (on hover, like the others) ---------- */
+  .ws-line { stroke-dasharray: 9; stroke-dashoffset: 0; }
+  .ws-pencil { opacity: 0; }
+  .spotlight:hover .ws-pencil { animation: ws-pencil 3.6s ease-in-out infinite; }
+  .spotlight:hover .ws-l1 { animation: ws-l1 3.6s linear infinite; }
+  .spotlight:hover .ws-l2 { animation: ws-l2 3.6s linear infinite; }
+  .spotlight:hover .ws-l3 { animation: ws-l3 3.6s linear infinite; }
+  @keyframes ws-pencil {
+    0% { opacity: 0; transform: translate(8px, 9px); }
+    5% { opacity: 1; transform: translate(8px, 9px); }
+    25% { transform: translate(15px, 9px); }
+    30% { transform: translate(8px, 12px); }
+    50% { transform: translate(15px, 12px); }
+    55% { transform: translate(8px, 15px); }
+    67% { opacity: 1; transform: translate(12px, 15px); }
+    80% { opacity: 0; transform: translate(14px, 17px); }
+    100% { opacity: 0; transform: translate(8px, 9px); }
+  }
+  @keyframes ws-l1 { 0%, 5% { stroke-dashoffset: 9; } 25%, 88% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 9; } }
+  @keyframes ws-l2 { 0%, 30% { stroke-dashoffset: 9; } 50%, 88% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 9; } }
+  @keyframes ws-l3 { 0%, 55% { stroke-dashoffset: 9; } 67%, 88% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 9; } }
+
+  /* ---------- Guides & Notes: the spiral notebook's top page turns over to the next one ----------
+     The page folds toward the spiral (scaleX to 0 around the binding), its back shading darker as
+     it turns, revealing the page beneath; then a fresh top page settles back in. */
+  .nb-page { transform-box: view-box; transform-origin: 7px 12px; }
+  .spotlight:hover .nb-page { animation: nb-flip 2.4s cubic-bezier(0.5, 0, 0.6, 1) infinite; }
+  .spotlight:hover .nb-shade { animation: nb-shade 2.4s ease-in infinite; }
+  @keyframes nb-flip {
+    0%, 12% { transform: scaleX(1) skewY(0deg); opacity: 1; }
+    48% { transform: scaleX(0.04) skewY(-14deg); opacity: 1; }
+    50% { transform: scaleX(0.04) skewY(-14deg); opacity: 0; }
+    78% { transform: scaleX(1) skewY(0deg); opacity: 0; }
+    100% { transform: scaleX(1) skewY(0deg); opacity: 1; }
+  }
+  @keyframes nb-shade { 0%, 12% { opacity: 0; } 48% { opacity: 0.55; } 50%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .spotlight:hover .ws-pencil, .spotlight:hover .ws-line, .spotlight:hover .nb-page, .spotlight:hover .nb-shade { animation: none; }
+  }
+
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 1100px; margin: 0 auto; width: 100%; }
+</style>
+</head>
+<body>
+
+<!-- js/app.js renders the browse page on load and expects these; they stay hidden -->
+<div class="mk-stub">
+  <div id="page-header"></div><div class="page-shell"><div id="page"></div><div id="sidebar-card"></div></div>
+  <span id="footer-updated"></span><input id="search-input"><div id="search-results"></div><button id="search-clear"></button>
+  <input id="search-input-mobile"><div id="search-results-mobile"></div><div id="mobile-menu"></div>
+  <div id="nav-coursematerials"></div><div id="nav-applets"></div><div id="nav-videos"></div>
+</div>
+
+<template id="banner">
+<div class="c-topline"><span>Harper College — Mathematics Department</span></div>
+<div class="c-banner">
+  <div class="c-banner-decor" aria-hidden="true"><svg viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 95 C 200 15, 340 120, 560 45 S 900 5, 1200 75" fill="none" stroke-width="2.5"/></svg></div>
+  <div class="banner-row">
+    <a class="brand" href="#"><img class="brand-mark" src="../assets/logo-seal-white.svg" alt="" width="72" height="72"><div class="brand-text"><div class="b-name">Professor Kyle Knee</div><div class="b-title">Harper College Mathematics</div></div></a>
+    <div class="right-cluster"><div class="nav-pills"><div class="nav-pill current">Home</div><a class="nav-pill">Browse by Course</a><a class="nav-pill">Applets</a><a class="nav-pill">Lecture Videos</a><a class="nav-pill">About</a></div>
+    <div class="search-wrap"><svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input class="search-box" placeholder="Search..."></div></div>
+  </div>
+</div>
+</template>
+
+<template id="secant-figure">
+<div class="a-figure">
+  <div class="a-fig-bar"><span>Secant-to-Tangent Line Explorer</span><span class="a-fig-open">Open applet →</span></div>
+  <div class="a-fig-body">
+    <svg viewBox="0 0 420 230">
+      <g stroke="#EEF0FA" stroke-width="1"><path d="M0 40H420M0 80H420M0 120H420M0 160H420M0 200H420M60 0V230M120 0V230M180 0V230M240 0V230M300 0V230M360 0V230"/></g>
+      <path d="M20 200H400M60 220V10" stroke="#B9BED8" stroke-width="1.4"/>
+      <path d="M40 30 Q 210 330 380 30" stroke="#3B4FC2" stroke-width="3"/>
+      <path d="M90 123.9 L 230 211.1" stroke="#E0567A" stroke-width="2.2" stroke-dasharray="7 6"/>
+      <path d="M70 169.6 L 370 138.5" stroke="#3B4FC2" stroke-width="2" opacity="0.6"/>
+      <circle cx="150" cy="161.3" r="6" fill="#3B4FC2" stroke="#fff" stroke-width="2"/>
+      <circle cx="290" cy="146.8" r="6" fill="#6478D6" stroke="#fff" stroke-width="2"/>
+    </svg>
+    <div class="a-fig-cap"><span>Secant line <b>→</b> tangent line</span><span>h → 0</span></div>
+  </div>
+</div>
+</template>
+
+<div class="mk-label">A1 — Option A as it was<span>Held for comparison: static preview, counter bar</span></div>
+<div data-v="A1"></div>
+<div class="mk-under"><b>Find What You Need</b>…the four tall spotlight rows would continue here, as on the site today.</div>
+
+<div class="mk-label">A3 — Rotating applet stack<span>Held: the 11 finished applets rotate in a stack, counter bar below (now counting finished applets only)</span></div>
+<div data-v="A3"></div>
+<div class="mk-under"><b>Find What You Need</b>…the spotlight rows would follow.</div>
+
+<div class="mk-label">A4 — Counts become the cards<span>Each applet card now shows its own controls beside the animation; below, each card is a count, its animation, and the link (hover them)</span></div>
+<div data-v="A4"></div>
+
+<div class="mk-label">A5 — Bigger applet, slim clickable bar<span>Bigger applet card with its controls; the counter bar's cells are larger, each with its animation (hover them) and its link</span></div>
+<div data-v="A5"></div>
+
+<div class="mk-label">A6 — Centered with a wide showcase<span>Text centered on top, one wide applet card under it, then the slim clickable bar</span></div>
+<div data-v="A6"></div>
+
+<div class="mk-label">A7 — Three applets at once<span>Centered text, three smaller applet cards side by side (each rotates on its own, offset in time), then the merged cards</span></div>
+<div data-v="A7"></div>
+<div style="height:60px"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  // ---------- counts ----------
+  // Applets: finished ones only (no under-construction placeholders), counted once even when an
+  // applet is cross-listed in two courses (Riemann Sums). The other four match the live homepage.
+  const seenApplet = new Set();
+  const FINISHED_APPLETS = items.filter(i => i.type === 'Applet' && !i.underConstruction && i.launchUrl && i.launchUrl !== '#' && !seenApplet.has(i.launchUrl) && seenApplet.add(i.launchUrl));
+  const STATS = [
+    ['courses', 'Courses', courseOrder.filter(c => items.some(i => i.course === c) && !coursesInDevelopment.includes(c)).length],
+    ['Applet', 'Applets', FINISHED_APPLETS.length],
+    ['Worksheet', 'Worksheets', items.filter(i => i.type === 'Worksheet').length],
+    ['LectureGuideNotes', 'Guides & Notes', items.filter(i => i.type === 'LectureGuideNotes').length],
+    ['LectureVideo', 'Lecture Videos', items.filter(i => i.type === 'LectureVideo').length]
+  ];
+  const ICONS = {
+    courses: '<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="13" height="9.5" rx="2" fill="var(--soft)" transform="translate(-3.5,4) rotate(-15,13,9.75)"/><rect x="6.5" y="5" width="13" height="9.5" rx="2" fill="var(--soft)" transform="translate(-1.75,2) rotate(-7,13,9.75)"/><rect x="6.5" y="5" width="13" height="9.5" rx="2" fill="#fff"/></svg>',
+    Applet: '<svg viewBox="-1 -1 27 26"><line x1="4" y1="21" x2="4" y2="3"/><line x1="2" y1="19" x2="22" y2="19"/><path d="M5.5 16C7 9.5 9 7 10.5 7S14 9.5 14.5 12 17 17 18.5 17 21 13.5 22 8"/></svg>',
+    Worksheet: '<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M16 3v3h3"/><line x1="8" y1="9" x2="15" y2="9"/><line x1="8" y1="12" x2="12" y2="12"/><path d="M9 15l5-5 2 2-5 5-2.5 0.5z"/></svg>',
+    LectureGuideNotes: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="4" y1="7" x2="7" y2="7" stroke-width="2.4"/><line x1="4" y1="11" x2="7" y2="11" stroke-width="2.4"/><line x1="4" y1="15" x2="7" y2="15" stroke-width="2.4"/><line x1="10" y1="7" x2="17" y2="7"/><line x1="10" y1="11" x2="17" y2="11"/><line x1="10" y1="15" x2="15" y2="15"/></svg>',
+    LectureVideo: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l5 2.5L10 13z" fill="var(--accent)" stroke="none"/><path d="M8 20h8M12 17v3"/></svg>'
+  };
+  // The animated versions, same markup as index.html's spotlights (and its hover animations).
+  const ANIM = {
+    courses: `<div class="spotlight-media"><svg class="course-stack-svg" viewBox="0 0 24 24">
+        <g class="course-card pos-back"><rect x="6.5" y="5" width="13" height="9.5" rx="2" stroke="var(--accent)"/><text x="13" y="11.4" text-anchor="middle" font-family="Georgia, serif" font-size="6.5" fill="var(--accent)" stroke="none" font-weight="700">&#8749;</text></g>
+        <g class="course-card pos-mid"><rect x="6.5" y="5" width="13" height="9.5" rx="2" stroke="var(--accent)"/><text x="13" y="11.5" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" fill="var(--accent)" stroke="none" font-weight="700">&#931;</text></g>
+        <g class="course-card pos-front"><rect x="6.5" y="5" width="13" height="9.5" rx="2" stroke="var(--accent)"/><text x="13" y="11.2" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="6" fill="var(--accent)" stroke="none" font-weight="700">lim</text></g>
+      </svg></div>`,
+    Applet: `<div class="spotlight-media spotlight-media-circle"><svg viewBox="-1 -1 27 26"><line x1="4" y1="21" x2="4" y2="3"/><line x1="2" y1="19" x2="22" y2="19"/><path d="M4.5 17.5C6 11 8 8.5 9.5 8.5S13 11 13.5 13.5 16 18.5 17.5 18.5 20 15 21 9.5"/><circle class="ripple-halo" cx="21" cy="9.5" r="4.5"/><circle class="ripple-halo ripple-halo-outer" cx="21" cy="9.5" r="7"/><circle class="ripple-dot" cx="21" cy="9.5" r="0.9"/><circle class="ripple-ring" cx="21" cy="9.5" r="3"/><circle class="ripple-ring delay1" cx="21" cy="9.5" r="3"/></svg></div>`,
+    Worksheet: `<div class="spotlight-media"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M16 3v3h3"/>
+        <path class="ws-line ws-l1" d="M8 9q0.9-1.3 1.8 0t1.8 0 1.8 0 1.6 0"/><path class="ws-line ws-l2" d="M8 12q0.9-1.3 1.8 0t1.8 0 1.8 0 1.6 0"/><path class="ws-line ws-l3" d="M8 15q0.9-1.3 1.8 0t1.8 0"/>
+        <g class="ws-pencil"><path d="M0 0l0.7-2.3 5.2-5.2 1.6 1.6-5.2 5.2z" fill="#FFFFFF" stroke-linejoin="round"/><line x1="4.6" y1="-6.2" x2="6.2" y2="-4.6"/></g></svg></div>`,
+    LectureGuideNotes: `<div class="spotlight-media"><svg viewBox="0 0 24 24">
+        <rect x="5.5" y="3" width="14.5" height="18" rx="2" fill="#FFFFFF"/><line x1="10" y1="8" x2="17" y2="8"/><line x1="10" y1="11.5" x2="15" y2="11.5"/><line x1="10" y1="15" x2="17" y2="15"/>
+        <g class="nb-page"><rect x="5.5" y="3" width="14.5" height="18" rx="2" fill="#FFFFFF"/><rect class="nb-shade" x="5.5" y="3" width="14.5" height="18" rx="2" fill="var(--accent-2)" stroke="none" opacity="0"/><line x1="10" y1="7" x2="17" y2="7"/><line x1="10" y1="11" x2="17" y2="11"/><line x1="10" y1="15" x2="15" y2="15"/></g>
+        <line x1="4" y1="7" x2="7.5" y2="7" stroke-width="2.4"/><line x1="4" y1="11" x2="7.5" y2="11" stroke-width="2.4"/><line x1="4" y1="15" x2="7.5" y2="15" stroke-width="2.4"/></svg></div>`,
+    LectureVideo: `<div class="spotlight-media"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 20h8M12 17v3"/><path class="video-play" d="M10 8l5 2.5L10 13z" fill="var(--accent)" stroke="none"/><path class="video-scribble" d="M5.5 14 Q 7 8.5 9 11.5 T 12.5 8.5 T 16 9 T 19 12.5" fill="none" stroke="var(--accent)" stroke-width="1.1"/><rect class="video-progress-track" x="4.5" y="15.3" width="15" height="1.3" rx="0.65" fill="var(--soft)" stroke="none"/><rect class="video-progress-bar" x="4.5" y="15.3" width="0" height="1.3" rx="0.65" fill="var(--accent)" stroke="none"/></svg></div>`
+  };
+  const HREF = { courses: '../browse.html', Applet: '../browse.html#/applets', Worksheet: '../browse.html#/worksheets', LectureGuideNotes: '../browse.html#/lecture-guides-notes', LectureVideo: '../browse.html#/lecture-videos' };
+  // One short line per card saying what's there; the whole card is the link, so no arrow text.
+  const DESC = { courses: 'Every course, organized by unit and section', Applet: 'Drag, slide, and watch the math move', Worksheet: 'Practice sets with full solutions', LectureGuideNotes: 'Fill-in guides with completed notes', LectureVideo: 'Short lecture videos for each section' };
+  const GO = { courses: 'Browse by course', Applet: 'Explore applets', Worksheet: 'All worksheets', LectureGuideNotes: 'All guides', LectureVideo: 'Watch videos' };
+  const tpl = id => document.getElementById(id).innerHTML;
+
+  // ---------- pieces ----------
+  const counterBar = () => `<div class="a-stats">${STATS.map(([k, l, n]) => `<div class="a-stat"><div class="st-icon">${ICONS[k]}</div><div><div class="a-num cnt" data-n="${n}">0</div><div class="a-lbl">${l}</div></div></div>`).join('')}</div>`;
+  const mergedCards = () => `<div class="mc-row">${STATS.map(([k, l, n]) => `<a class="spotlight" href="${HREF[k]}">${ANIM[k]}<div class="mc-body"><div class="mc-num cnt" data-n="${n}">0</div><div class="mc-lbl">${l}</div></div></a>`).join('')}</div>`;
+  const slimBar = () => `<div class="sb-row">${STATS.map(([k, l, n]) => `<a class="spotlight" href="${HREF[k]}">${ANIM[k]}<div><div class="mc-num cnt" data-n="${n}">0</div><div class="mc-lbl">${l}</div></div></a>`).join('')}</div>`;
+  const deck = (cls, start) => `<div class="deck ${cls || ''}" data-start="${start || 0}"></div>`;
+  const deckCap = (cls, start) => `<div>${deck(cls + ' with-cap', start)}<div class="deck-cap"><span>A rotating look at ${FINISHED_APPLETS.length} interactive applets</span></div></div>`;
+  const textBlock = (desc) => `<div><div class="a-eyebrow">Learn · Practice · Explore</div><h1 class="a-title">Teaching <em>Materials</em> Hub</h1>
+      <div class="a-desc">${desc}</div>
+      <div class="a-ctas"><a class="btn-p">Browse by Course →</a><a class="btn-s">Explore Applets</a></div></div>`;
+  const OPEN_DESC = 'Free applets, worksheets, lecture guides, and videos, organized section by section. Open to any student or instructor who wants them.';
+  const OLD_DESC = "Applets, worksheets, lecture guides, and videos for every course, organized section by section so you can find exactly what today's class covered.";
+  const hero = (innerCls, gridCls, left, right) => `<section class="a-hero"><div class="a-grid ${gridCls || ''}"></div><div class="a-inner ${innerCls || ''}">${left}${right}</div></section>`;
+
+  const VERSIONS = {
+    A1: () => tpl('banner') + hero('', '', textBlock(OLD_DESC), tpl('secant-figure')) + counterBar(),
+    A3: () => tpl('banner') + hero('', '', textBlock(OPEN_DESC), deck('', 0)) + counterBar(),
+    A4: () => tpl('banner') + hero('', '', textBlock(OPEN_DESC), deckCap('with-ui', 3)) + mergedCards(),
+    A5: () => tpl('banner') + hero('big-fig', '', textBlock(OPEN_DESC), deckCap('deck-l with-ui', 6)) + slimBar(),
+    A6: () => tpl('banner') + hero('centered', 'centered-grid', textBlock(OPEN_DESC), deck('deck-wide', 1)) + slimBar(),
+    A7: () => tpl('banner') + hero('centered', 'centered-grid', textBlock(OPEN_DESC), `<div class="trio">${deck('deck-flat', 0)}${deck('deck-flat', 4)}${deck('deck-flat', 8)}</div>`) + mergedCards()
+  };
+  document.querySelectorAll('[data-v]').forEach(el => { el.innerHTML = VERSIONS[el.dataset.v](); });
+</script>
+<!-- after the page is built, so home.js wires up every course-card stack's shuffle itself -->
+<script src="../js/home.js"></script>
+<script>
+  // ---------- counters count up, same easing as js/home.js ----------
+  document.querySelectorAll('.cnt').forEach(el => {
+    const end = +el.dataset.n, t0 = performance.now(), dur = 1400;
+    const tick = t => { const p = Math.min(1, (t - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+
+  // ---------- applet stacks ----------
+  // A tile's animation normally runs on hover: the JS-driven ones listen for mouseover on
+  // .applet-card, the CSS-driven ones use .applet-card:hover. To play the front card without a
+  // mouse, copy each :hover rule to an .is-live twin and send the card a mouseover.
+  for (const sheet of document.styleSheets) {
+    let rules; try { rules = sheet.cssRules; } catch (e) { continue; }
+    [...rules].forEach(r => {
+      if (r.selectorText && r.selectorText.includes('.applet-card:hover')) {
+        sheet.insertRule(r.cssText.split('.applet-card:hover').join('.applet-card.is-live'), sheet.cssRules.length);
+      }
+    });
+  }
+  // ---------- each applet's controls (A4/A5) ----------
+  // Copied from the real applets' panels. A control with live(t) is redrawn every frame while its
+  // card is in front, t = ms since the tile started; live() reuses the tile's own timing constants
+  // from js/app.js, so the slider sits where the tile's animation is. Others are static.
+  const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+  const rsLeftSum = n => { const dx = (RS_XMAX - RS_XMIN) / n; let s = 0; for (let i = 0; i < n; i++) { const x = RS_XMIN + i * dx; s += (x * x / 4 + 1) * dx; } return s; };
+  const TS_POLY = ['x', 'x − x³/3!', 'x − x³/3! + x⁵/5!', 'x − x³/3! + x⁵/5! − x⁷/7!'];
+  const UI = {
+    secantTangent: [
+      { fn: ['f(x) =', '0.4x²'] },
+      { slider: 'h', live: t => { t %= ST_LOOP_MS; const e = t <= ST_SWEEP_MS ? stEase(t / ST_SWEEP_MS) : 1; return [ST_H_START * Math.pow(ST_H_END / ST_H_START, e), e]; }, fmt: v => v.toFixed(2) },
+      { read: 'Secant slope', live: t => { t %= ST_LOOP_MS; const e = t <= ST_SWEEP_MS ? stEase(t / ST_SWEEP_MS) : 1; return (0.4 * ST_H_START * Math.pow(ST_H_END / ST_H_START, e)).toFixed(3); } },
+      { seg: ['a, a+h', 'x, a'], on: 0 }
+    ],
+    relatedRates: [
+      { seg: ['Tank', 'Ladder', 'Shadow', 'Ships'], on: 0 },
+      { chips: ['Cone', 'Cylinder', 'Sphere'], on: 0 },
+      { slider: 'Water depth h', live: t => { t %= RR_LOOP_MS; const f = t <= RR_RAMP_MS ? RR_F_START + (RR_F_END - RR_F_START) * rrEase(t / RR_RAMP_MS) : RR_F_END; return [f * 10, (f - RR_F_START) / (RR_F_END - RR_F_START)]; }, fmt: v => v.toFixed(1) + ' ft' },
+      { read: 'Water flowing in', val: '2 ft³/min' }
+    ],
+    curveSketch: [
+      { fn: ['f(x) =', 'x³ − 3x'] },
+      { lbl: 'Reveal', chips: ['Shape', 'Increasing', 'Concavity'], live: t => (t % CS_CYCLE_MS) < CS_SKETCH_MS + CS_HOLD_MS ? 0 : 2 },
+      { read: 'Inflection point', val: 'x = 0' }
+    ],
+    newtonTangent: [
+      { fn: ['f(x) =', '0.5x² − 1.5'] },
+      { slider: 'Starting guess x₀', val: NM_X0, p: 0.82, fmt: v => v.toFixed(2) },
+      { read: 'Iterate', live: t => { t %= NM_LOOP_MS; const k = t < 1100 ? 0 : t < 2350 ? 1 : 2; return 'x' + sub(k) + ' = ' + [NM_X0, NM_X1, NM_X2][k].toFixed(3); } },
+      { chips: ['Next step', 'Reset'], on: 0 }
+    ],
+    riemannSum: [
+      { fn: ['f(x) =', 'x²/4 + 1'] },
+      { chips: ['Left', 'Right', 'Midpoint', 'Trapezoid', 'Simpson'], on: 0 },
+      { slider: 'Rectangles n', live: t => { t %= RS_LOOP_MS; const n = Math.round(RS_MIN_N + (RS_MAX_N - RS_MIN_N) * rsEase(t / RS_RAMP_MS)); return [n, (n - RS_MIN_N) / (RS_MAX_N - RS_MIN_N)]; }, fmt: v => String(v) },
+      { read: 'Area ≈', live: t => { t %= RS_LOOP_MS; const n = Math.round(RS_MIN_N + (RS_MAX_N - RS_MIN_N) * rsEase(t / RS_RAMP_MS)); return rsLeftSum(n).toFixed(3) + '  (exact 24)'; } }
+    ],
+    taylorSeries: [
+      { fn: ['f(x) =', 'sin x'] },
+      { slider: 'Degree n', live: t => { const k = Math.floor((t % TS_CYCLE_MS) / (TS_HOLD_MS + TS_MORPH_MS)); return [TS_DEGREES[k], k / (TS_DEGREES.length - 1)]; }, fmt: v => String(v) },
+      { read: 'P(x) =', live: t => TS_POLY[Math.floor((t % TS_CYCLE_MS) / (TS_HOLD_MS + TS_MORPH_MS))] },
+      { read: 'Center a', val: '0' }
+    ],
+    polarRose: [
+      { seg: ['Graphing', 'Polar Integration'], on: 0 },
+      { fn: ['r(θ) =', '2 cos 2θ'] },
+      { slider: 'θ', live: t => { const f = (t % PR_CYCLE_MS) / PR_CYCLE_MS; return [2 * f, f]; }, fmt: v => v.toFixed(2) + 'π' },
+      { read: 'Petals', val: '4' }
+    ],
+    dotProduct: [
+      { fn: ['u =', '⟨3, 1⟩'] }, { fn: ['v =', '⟨1, 2⟩'] },
+      { read: 'u · v', val: '5' },
+      { chips: ['Show projection', 'Show angle'], on: 0 }
+    ],
+    partialDerivatives: [
+      { fn: ['f(x, y) =', 'sin x cos y'] },
+      { seg: ['∂f/∂x', '∂f/∂y'], on: 0 },
+      { slider: 'x₀', val: PD_X0, p: 0.67, fmt: v => v.toFixed(2) },
+      { read: 'fₓ(1, 1)', val: (Math.cos(1) * Math.cos(1)).toFixed(3) }
+    ],
+    lagrangeLevel: [
+      { seg: ['Explore', 'Motion'], on: 0 },
+      { fn: ['f(x, y) =', 'x² + y²'] }, { fn: ['g(x, y) =', 'x + y = 4'] },
+      { read: 'Tangent when', val: '∇f = λ∇g' }
+    ],
+    paraboloid: [
+      { seg: ['Guided', 'Free Play', 'Quiz'], on: 1 },
+      { chips: ['Paraboloid', 'Ellipsoid', 'Saddle', 'Cone'], on: 0 },
+      { slider: 'a', val: 1, p: 0.4, fmt: v => v.toFixed(1) },
+      { slider: 'b', val: 1.5, p: 0.6, fmt: v => v.toFixed(1) }
+    ]
+  };
+  const uiControlHTML = (c, k) => {
+    const L = c.lbl ? `<div class="ui-lbl">${c.lbl}</div>` : '';
+    if (c.fn) return `<div class="ui-fn"><span class="ui-pre">${c.fn[0]}</span><span class="ui-in">${c.fn[1]}</span></div>`;
+    if (c.seg) return L + `<div class="ui-seg" data-k="${k}">${c.seg.map((o, i) => `<span class="${i === c.on ? 'on' : ''}">${o}</span>`).join('')}</div>`;
+    if (c.chips) return L + `<div class="ui-chips" data-k="${k}">${c.chips.map((o, i) => `<span class="${i === (c.on || 0) ? 'on' : ''}">${o}</span>`).join('')}</div>`;
+    if (c.slider) { const p = (c.p || 0) * 100; return `<div data-k="${k}"><div class="ui-sl-top"><span>${c.slider}</span><b>${c.val != null ? c.fmt(c.val) : ''}</b></div><div class="ui-track"><div class="ui-fill" style="width:${p}%"></div><div class="ui-thumb" style="left:${p}%"></div></div></div>`; }
+    if (c.read) return `<div class="ui-read" data-k="${k}"><span>${c.read}</span><b>${c.val || ''}</b></div>`;
+    return '';
+  };
+  const uiPanelHTML = a => UI[a.tileType] ? `<div class="dk-ui">${UI[a.tileType].map(uiControlHTML).join('')}</div>` : '';
+  function uiUpdate(card, type, t) {
+    (UI[type] || []).forEach((c, k) => {
+      if (!c.live) return;
+      const el = card.querySelector(`[data-k="${k}"]`);
+      if (!el) return;
+      const r = c.live(t);
+      if (c.slider) {
+        const p = Math.max(0, Math.min(1, r[1])) * 100 + '%';
+        el.querySelector('b').textContent = c.fmt(r[0]);
+        el.querySelector('.ui-fill').style.width = p;
+        el.querySelector('.ui-thumb').style.left = p;
+      } else if (c.read) el.querySelector('b').textContent = r;
+      else [...el.children].forEach((s, i) => s.classList.toggle('on', i === r));
+    });
+  }
+
+  const HOLD_MS = 6500;   // how long each card stays in front
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function initDeck(deckEl, offsetMs) {
+    const withUI = deckEl.classList.contains('with-ui');
+    deckEl.innerHTML = FINISHED_APPLETS.map(a => `<div class="deck-slot"><div class="applet-card dk-card"><div class="dk-bar"><span>${a.title}</span></div><div class="dk-tile">${tileSVG(a)}${withUI ? uiPanelHTML(a) : ''}</div></div></div>`).join('');
+    const slots = [...deckEl.children];
+    let liveSince = performance.now(), front = (+deckEl.dataset.start || 0) % slots.length, paused = reduceMotion, started = performance.now() - offsetMs;
+    const play = (slot, on) => {
+      const card = slot.querySelector('.applet-card');
+      card.classList.toggle('is-live', on);
+      if (on) liveSince = performance.now();
+      card.dispatchEvent(new MouseEvent(on ? 'mouseover' : 'mouseout', { bubbles: true, relatedTarget: on ? null : document.body }));
+    };
+    const layout = leaving => {
+      slots.forEach((s, k) => {
+        const d = (k - front + slots.length) % slots.length;
+        s.dataset.pos = s === leaving ? 'out' : (d <= 2 ? String(d) : 'far');
+      });
+      if (leaving) setTimeout(() => { if (leaving.dataset.pos === 'out') leaving.dataset.pos = 'far'; }, 800);
+    };
+    const go = () => { const leaving = slots[front]; play(leaving, false); front = (front + 1) % slots.length; layout(leaving); play(slots[front], true); started = performance.now(); };
+    const tick = t => {
+      if (paused) started = t; else if (t - started >= HOLD_MS) go();
+      if (withUI) uiUpdate(slots[front], FINISHED_APPLETS[front].tileType, Math.max(0, t - liveSince));
+      requestAnimationFrame(tick);
+    };
+    layout(null); play(slots[front], true); requestAnimationFrame(tick);
+    // The slots are absolutely positioned, so size the stack to the front card plus its peek offset.
+    const peek = parseFloat(getComputedStyle(deckEl).getPropertyValue('--peek2')) || 0;
+    deckEl.style.height = (slots[front].offsetHeight + peek) + 'px';
+    // each tile's zoom (rendered width / viewBox width), for the strokes that can't use non-scaling-stroke
+    deckEl.querySelectorAll('.dk-tile svg').forEach(svg => { const vb = svg.viewBox.baseVal; if (vb && vb.width) svg.style.setProperty('--s', svg.getBoundingClientRect().width ? Math.min(svg.getBoundingClientRect().width / vb.width, svg.getBoundingClientRect().height / vb.height) : 1); });
+  }
+  // A7's three stacks turn over a third of a cycle apart, so only one changes at a time.
+  document.querySelectorAll('.deck').forEach(d => initDeck(d, d.closest('.trio') ? [...d.parentNode.children].indexOf(d) * HOLD_MS / 3 : 0));
+</script>
+</body>
+</html>

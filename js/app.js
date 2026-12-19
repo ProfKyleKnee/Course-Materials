@@ -347,6 +347,8 @@
   // already covers the same ground. ----------
   const appletTagline = "Interactive tools to drag, adjust, and explore.";
   const videoTagline = "Recorded walkthroughs of each section, organized by course.";
+  const worksheetTagline = "Practice sets for each section, with full solutions, in Standard and Advanced versions.";
+  const guideTagline = "Fill-in lecture guides for each section, with completed notes to check your work.";
   // courseVal is only passed on the course+type (tier3) page: it swaps the badge from the
   // material-type icon to the course symbol, since the type icon is already shown in the sidebar
   // (sidebarContentForType) right next to this title — showing it twice was redundant. The
@@ -464,7 +466,7 @@
       badgeClass: courseVal ? ' badge-dev-wrap' : '',
       centered: !!courseVal,
       title: titleText + (courseVal ? devPillHTML(courseVal) : ''),
-      tagline: type === 'Applet' ? appletTagline : (type === 'LectureVideo' ? videoTagline : ''),
+      tagline: { Applet: appletTagline, LectureVideo: videoTagline, Worksheet: worksheetTagline, LectureGuideNotes: guideTagline }[type] || '',
       chips
     });
   }
