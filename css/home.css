@@ -1,66 +1,171 @@
   :root {
     --decor: #5063C9;
-    /* Hero vertical breathing room, applied top and bottom. 29px was the original; 63px makes
-       the hero 25% taller (275px -> 343px at desktop), which is the level that was picked.
-       Kept as a variable so the one number that controls it is easy to find and change. */
-    --hero-pad-y: 63px;
   }
   svg { stroke: var(--accent); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* ---------- hero: full width, soft curve wash, pale background ---------- */
-  .hero-full { position: relative; width: 100%; overflow: hidden; background: linear-gradient(160deg, #F5F6FC, #E4E7FA 55%, #D2D8F5); }
-  .hero-bg-layer { position: absolute; inset: -40px; filter: blur(30px); opacity: 0.55; }
-  .hero-bg-layer svg { stroke: var(--decor); }
-  .hero-inner-wrap { position: relative; max-width: 1240px; margin: 0 auto; padding: var(--hero-pad-y) 32px; }
-  /* The bio card no longer shares this row (it's its own card at the end of the spotlight
-     list below), so the text block is free to center and use the full hero width instead of
-     being capped to a column. */
-  .hero-text { text-align: center; }
-  .hero-text .h-title { font-size: 28px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 14px; color: var(--accent); }
-  .hero-text .h-desc { font-size: 13.5px; line-height: 1.65; color: var(--text); max-width: 640px; margin: 0 auto; }
-  .hero-text .h-desc b { color: var(--accent); }
-  /* On screens wide enough to hold it, the blurb stays on a single line (the 640px cap above
-     wrapped it onto two). Narrower screens fall back to the capped, wrapping version. */
-  @media (min-width: 781px) {
-    .hero-text .h-desc { max-width: none; white-space: nowrap; }
-  }
+  /* ---------- hero: text and buttons on the left, the rotating applet stack on the right, over a
+     faint graph-paper grid that fades in from the left ---------- */
+  .home-hero { position: relative; background: #FFFFFF; overflow: hidden; border-bottom: 1px solid var(--border); }
+  .hh-grid { position: absolute; inset: 0; background-image: linear-gradient(#EEF0FA 1px, transparent 1px), linear-gradient(90deg, #EEF0FA 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(90deg, transparent 0%, #000 55%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%); }
+  /* the 80px bottom padding is room for the count cards, which ride up over the hero's lower edge */
+  .hh-inner { position: relative; max-width: 1240px; margin: 0 auto; padding: 40px 32px 80px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .hh-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-2); }
+  .hh-title { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; margin: 10px 0 16px; color: #1E2550; }
+  .hh-title em { font-style: normal; color: var(--accent); }
+  .hh-desc { font-size: 16px; line-height: 1.6; color: #4A4F68; max-width: 520px; }
+  .hh-ctas { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+  .hh-btn-p { background: var(--accent); color: #FFFFFF; padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 6px 16px rgba(59,79,194,0.28); transition: background 0.15s, transform 0.15s; }
+  .hh-btn-p:hover { background: #2F41A8; transform: translateY(-1px); }
+  .hh-btn-s { background: #FFFFFF; color: var(--accent); padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none; border: 1px solid var(--border); transition: border-color 0.15s, transform 0.15s; }
+  .hh-btn-s:hover { border-color: var(--accent); transform: translateY(-1px); }
 
-  /* ---------- hero stats: full-width row, spread evenly across the freed hero width ---------- */
-  .hero-stats-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 40px; margin-top: 22px; }
-  /* fixed width rather than min-width, so every column reads as the same size regardless of
-     label length — "Lecture Guides/Notes" wraps to two lines (see index.html) specifically so
-     it fits this width instead of forcing a wider column than its neighbors */
-  .hero-stat { width: 96px; text-align: center; }
-  .hero-stat-icon { width: 26px; height: 26px; margin: 0 auto 8px; }
-  .hero-stat-icon svg { width: 100%; height: 100%; }
-  .hero-stat-num { font-size: 22px; font-weight: 800; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
-  .hero-stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 3px; }
-
-  /* ---------- hero entrance: title, then description, then the stats cascading in one after
-     another. backwards fill-mode holds each element at its 0% frame until its own delay hits,
-     so nothing flashes at full opacity before its turn. ---------- */
+  /* ---------- hero entrance: eyebrow, title, description, buttons, then the stack fade up in turn.
+     backwards fill-mode holds each at its 0% frame until its own delay, so nothing flashes first. ---------- */
   @keyframes hero-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-  .hero-text .h-title, .hero-text .h-desc, .hero-stat { animation: hero-fade-up 0.6s ease-out backwards; }
-  .hero-text .h-title { animation-delay: 0s; }
-  .hero-text .h-desc { animation-delay: 0.12s; }
-  .hero-stat:nth-child(1) { animation-delay: 0.28s; }
-  .hero-stat:nth-child(2) { animation-delay: 0.36s; }
-  .hero-stat:nth-child(3) { animation-delay: 0.44s; }
-  .hero-stat:nth-child(4) { animation-delay: 0.52s; }
-  .hero-stat:nth-child(5) { animation-delay: 0.6s; }
+  .hh-text > *, .applet-deck, .count-card { animation: hero-fade-up 0.6s ease-out backwards; }
+  .hh-title { animation-delay: 0.06s; }
+  .hh-desc { animation-delay: 0.12s; }
+  .hh-ctas { animation-delay: 0.18s; }
+  .applet-deck { animation-delay: 0.24s; }
+  .count-card:nth-child(1) { animation-delay: 0.32s; }
+  .count-card:nth-child(2) { animation-delay: 0.38s; }
+  .count-card:nth-child(3) { animation-delay: 0.44s; }
+  .count-card:nth-child(4) { animation-delay: 0.5s; }
+  .count-card:nth-child(5) { animation-delay: 0.56s; }
   @media (prefers-reduced-motion: reduce) {
-    .hero-text .h-title, .hero-text .h-desc, .hero-stat { animation: none; }
+    .hh-text > *, .applet-deck, .count-card { animation: none; }
   }
 
-  /* ---------- hub divider: same gradient as the header banner, marking a hard break between
-     the hero and the card list below rather than letting the pale hero wash fade into the
-     page background on its own ---------- */
-  .hub-divider { height: 6px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  /* ---------- applet stack: every card sits in the same spot and data-pos (set by js/home.js)
+     decides where it shows in the pile. 0 is the front, 1 and 2 peek out behind it up and to the
+     right, "far" is hidden behind them, and "out" is the card sliding away to the left. ---------- */
+  /* Tile height shrinks on short screens so the count cards below stay on the first screen. */
+  .applet-deck { position: relative; --peek1: 22px; --peek2: 44px; --tile-h: clamp(150px, calc(100vh - 480px), 232px); }
+  .deck-slot { position: absolute; left: 0; right: var(--peek2); top: var(--peek2); transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s ease; }
+  .deck-slot[data-pos="0"] { z-index: 4; transform: none; opacity: 1; }
+  .deck-slot[data-pos="1"] { z-index: 3; transform: translate(var(--peek1), calc(-1 * var(--peek1))); opacity: 0.9; }
+  .deck-slot[data-pos="2"] { z-index: 2; transform: translate(var(--peek2), calc(-1 * var(--peek2))); opacity: 0.6; }
+  .deck-slot[data-pos="far"] { z-index: 1; transform: translate(var(--peek2), calc(-1 * var(--peek2))); opacity: 0; }
+  .deck-slot[data-pos="out"] { z-index: 5; transform: translate(-60px, 24px) rotate(-6deg); opacity: 0; }
+  /* The cards aren't links, and they ignore the mouse entirely: each tile's animation starts and
+     stops on mouseover/mouseout of its .applet-card (js/tiles.js), so a real mouse passing over the
+     front card would otherwise stop its animation. js/home.js plays the front card itself. */
+  .dk-card { pointer-events: none; }
+  /* Still an .applet-card, so the tile animations hook onto it; this replaces the Applets-page card
+     box (padding, colored left edge, hover lift) with a plain window: a title bar over the tile. */
+  .deck-slot .dk-card { display: block; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 20px; background: #FFFFFF; overflow: hidden; box-shadow: 0 20px 50px rgba(40,50,120,0.16), 0 2px 6px rgba(40,50,120,0.06); }
+  .deck-slot .dk-card:hover { transform: none; }
+  /* cards behind the front one show as blank edges, not overlapping titles */
+  .dk-card > * { transition: opacity 0.5s ease; }
+  .deck-slot:not([data-pos="0"]) .dk-card > * { opacity: 0; }
+  .dk-bar { padding: 11px 16px; border-bottom: 1px solid var(--border); background: #FAFAFD; font-size: 13px; font-weight: 700; color: var(--text); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* the tile on the left, a picture of the applet's controls on the right */
+  .dk-tile { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: center; padding: 14px 18px 16px; overflow: hidden; background: linear-gradient(180deg, #FFFFFF, #F7F8FD); }
+  .dk-tile svg { display: block; width: 100%; height: var(--tile-h); overflow: visible; }
+  /* the tiles' strokes were sized for a ~130px-wide icon; keep them at that on-screen weight */
+  .dk-tile svg * { vector-effect: non-scaling-stroke; }
+  /* ...except the two paths that draw themselves in with a dash offset (polar rose, curve sketch):
+     with non-scaling-stroke the dash is measured in screen pixels, not the path's own length, so the
+     reveal runs out of step with the path. Scale them normally and thin the stroke by the tile's
+     zoom instead (--s, set per tile by js/home.js). */
+  .dk-tile svg .pr-rose { vector-effect: none; stroke-width: calc(2px / var(--s, 1)); }
+  .dk-tile svg .cs-poly { vector-effect: none; stroke-width: calc(3.2px / var(--s, 1)); }
 
+  /* ---------- the applet's controls beside its tile. Copied from each applet's real UI (function
+     pill, sliders, tabs, readouts) and written per applet in js/home.js (DECK_UI); where the tile's
+     math allows, the values move with the tile. A picture of the applet, not working inputs. ---------- */
+  .dk-ui { display: flex; flex-direction: column; gap: 10px; min-width: 0; text-align: left; font-size: 12px; color: var(--text); }
+  .ui-lbl { font-size: 9.5px; letter-spacing: 0.9px; text-transform: uppercase; font-weight: 700; color: var(--eyebrow); margin-bottom: 4px; }
+  .ui-fn { display: flex; align-items: stretch; font-size: 12px; }
+  .ui-fn .ui-pre { background: #EFEFFA; border: 1px solid var(--border); border-right: none; border-radius: 14px 0 0 14px; color: var(--accent); font-weight: 600; padding: 5px 9px; white-space: nowrap; }
+  .ui-fn .ui-in { flex: 1; min-width: 0; background: #FFFFFF; border: 1px solid var(--border); border-radius: 0 14px 14px 0; padding: 5px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ui-sl-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .ui-sl-top b { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .ui-track { position: relative; height: 5px; border-radius: 3px; background: #E3E6F6; margin: 7px 6px 2px; }
+  .ui-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); }
+  .ui-thumb { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(40,50,120,0.25); }
+  .ui-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ui-chips span { border: 1px solid var(--border); border-radius: 14px; padding: 3px 9px; font-size: 11px; color: var(--muted); background: #FFFFFF; transition: background 0.3s, color 0.3s; }
+  .ui-chips span.on { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .ui-seg { display: flex; background: #EEF0F8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .ui-seg span { flex: 1; text-align: center; padding: 4px 6px; border-radius: 8px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: background 0.3s, color 0.3s; }
+  .ui-seg span.on { background: #FFFFFF; color: var(--accent); box-shadow: 0 1px 3px rgba(40,50,120,0.15); }
+  .ui-read { background: var(--soft); border-radius: 10px; padding: 7px 10px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 12px; }
+  .ui-read span { color: var(--muted); }
+  .ui-read b { color: #1E2550; font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* ---------- count cards: one per kind of material, riding up over the hero's bottom edge. Each
+     is a .spotlight (so the hover animations below fire on it) restyled as a small card: the
+     animation on top, the count and label centered under it. ---------- */
+  .count-row { position: relative; max-width: 1180px; margin: -58px auto 0; padding: 0 32px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .count-row .count-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; margin: 0; max-width: none; background: #FFFFFF; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; color: inherit; box-shadow: 0 12px 30px rgba(40,50,120,0.10); transition: transform 0.2s, box-shadow 0.2s; }
+  .count-row .count-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(40,50,120,0.16); }
+  .count-row .spotlight-media, .count-row .spotlight-media-circle { width: 100%; height: 92px; border-radius: 0; }
+  .count-row .spotlight-media svg { width: 40%; height: 74%; }
+  .ct-body { padding: 12px 16px 14px; text-align: center; }
+  .ct-num { font-size: 28px; font-weight: 800; color: #1E2550; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ct-lbl { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 4px; }
+
+  /* ---------- Worksheets card: a pencil writes three lines on the sheet while hovered ---------- */
+  .ws-line { stroke-dasharray: 9; stroke-dashoffset: 0; }
+  .ws-pencil { opacity: 0; }
+  .spotlight:hover .ws-pencil { animation: ws-pencil 3.6s ease-in-out infinite; }
+  .spotlight:hover .ws-l1 { animation: ws-l1 3.6s linear infinite; }
+  .spotlight:hover .ws-l2 { animation: ws-l2 3.6s linear infinite; }
+  .spotlight:hover .ws-l3 { animation: ws-l3 3.6s linear infinite; }
+  @keyframes ws-pencil {
+    0% { opacity: 0; transform: translate(8px, 9px); }
+    5% { opacity: 1; transform: translate(8px, 9px); }
+    25% { transform: translate(15px, 9px); }
+    30% { transform: translate(8px, 12px); }
+    50% { transform: translate(15px, 12px); }
+    55% { transform: translate(8px, 15px); }
+    67% { opacity: 1; transform: translate(12px, 15px); }
+    80% { opacity: 0; transform: translate(14px, 17px); }
+    100% { opacity: 0; transform: translate(8px, 9px); }
+  }
+  /* each line's dash is erased in step with the pencil crossing it, then all three clear together */
+  @keyframes ws-l1 { 0%, 5% { stroke-dashoffset: 9; } 25%, 88% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 9; } }
+  @keyframes ws-l2 { 0%, 30% { stroke-dashoffset: 9; } 50%, 88% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 9; } }
+  @keyframes ws-l3 { 0%, 55% { stroke-dashoffset: 9; } 67%, 88% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 9; } }
+
+  /* ---------- Guides & Notes card: the spiral notebook's top page turns over while hovered. The
+     page folds toward the spiral (scaleX to almost 0 around the binding), its back shading darker as
+     it turns, revealing the page beneath; then a fresh top page settles back in. ---------- */
+  .nb-page { transform-box: view-box; transform-origin: 7px 12px; }
+  .spotlight:hover .nb-page { animation: nb-flip 2.4s cubic-bezier(0.5, 0, 0.6, 1) infinite; }
+  .spotlight:hover .nb-shade { animation: nb-shade 2.4s ease-in infinite; }
+  @keyframes nb-flip {
+    0%, 12% { transform: scaleX(1) skewY(0deg); opacity: 1; }
+    48% { transform: scaleX(0.04) skewY(-14deg); opacity: 1; }
+    50% { transform: scaleX(0.04) skewY(-14deg); opacity: 0; }
+    78% { transform: scaleX(1) skewY(0deg); opacity: 0; }
+    100% { transform: scaleX(1) skewY(0deg); opacity: 1; }
+  }
+  @keyframes nb-shade { 0%, 12% { opacity: 0; } 48% { opacity: 0.55; } 50%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .spotlight:hover .ws-pencil, .spotlight:hover .ws-line, .spotlight:hover .nb-page, .spotlight:hover .nb-shade { animation: none; }
+  }
+
+  /* ---------- narrower screens: the stack drops under the text, and the count cards go to two
+     columns with Courses across the top ---------- */
   @media (max-width: 900px) {
-    /* the stacked hero already runs well past 500px tall here, so it keeps the original
-       spacing and sits out the height increase entirely */
-    .hero-inner-wrap { padding-top: 29px; padding-bottom: 29px; }
+    .hh-inner { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 32px 24px 76px; }
+    .hh-title { font-size: 36px; }
+    .applet-deck { --tile-h: 200px; max-width: 620px; width: 100%; margin: 0 auto; }
+    .count-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 24px; gap: 12px; }
+    .count-row .count-card:first-child { grid-column: 1 / -1; }
+  }
+  /* phones: the controls go under the tile instead of beside it, and the stack peeks less */
+  @media (max-width: 560px) {
+    .hh-inner { padding: 26px 16px 70px; }
+    .hh-title { font-size: 31px; }
+    .hh-desc { font-size: 15px; }
+    .applet-deck { --peek1: 12px; --peek2: 24px; --tile-h: 180px; }
+    .dk-tile { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .count-row { padding: 0 16px; gap: 10px; }
+    .count-row .spotlight-media, .count-row .spotlight-media-circle { height: 76px; }
+    .ct-num { font-size: 24px; }
   }
 
   /* ---------- hero ripple accent (always animating decoration, not gated by hover) ---------- */
@@ -77,11 +182,8 @@
   .ripple-ring.delay1 { animation-delay: 0.65s; }
 
   /* ---------- material/course spotlight sections ---------- */
-  .type-sections { padding: 10px 32px 50px; }
-  /* a real section heading now, not a small eyebrow tag — matches the weight of the card
-     titles below it (.spotlight-title) rather than the tiny uppercase labels on each
-     individual card (.spotlight-eyebrow) */
-  .section-label { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; margin: 0 0 20px; max-width: 1240px; margin-left: auto; margin-right: auto; }
+  /* the About row, the one spotlight row left below the count cards */
+  .type-sections { padding: 48px 32px 50px; }
   .spotlight { display: flex; align-items: center; gap: 36px; padding: 34px 0; max-width: 1240px; margin: 0 auto; }
   .spotlight.reverse { flex-direction: row-reverse; }
   .spotlight-media { position: relative; width: 260px; height: 180px; flex-shrink: 0; border-radius: 18px; background: linear-gradient(160deg, var(--soft), #E4E6F8); display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -114,7 +216,6 @@
   .spotlight-desc { font-size: 14px; color: var(--muted); line-height: 1.6; margin: 0 0 18px; max-width: 620px; }
   .spotlight-btn { display: inline-block; border: 1.5px solid var(--accent); color: var(--accent); font-weight: 700; font-size: 13px; padding: 10px 22px; border-radius: 4px; cursor: pointer; }
   .spotlight-btn:hover { background: var(--accent); color: #fff; }
-  .section-divider { height: 1px; background: var(--border); max-width: 1240px; margin: 0 auto; }
 
   /* ---------- Applets spotlight: ripple only animates while the whole card is hovered,
      otherwise just the static dot ---------- */

@@ -33,8 +33,13 @@ single applet's own JSX — see [applets.md](applets.md)) or general page design
 ## Load order (strict)
 ```html
 <script src="js/data.js"></script>   <!-- must be first -->
+<script src="js/tiles.js"></script>  <!-- applet card tiles; browse.html and index.html -->
 <script src="js/app.js"></script>    <!-- or js/home.js -->
 ```
+`js/tiles.js` holds `tileSVG()` and every applet's tile animation, moved out of `js/app.js` so the
+homepage's applet stack (`js/home.js`) draws the same tiles as the Applets page. A tile changed there
+changes on both pages; the controls pictured beside each tile in the stack (`DECK_UI` in `js/home.js`)
+are written by hand and do not.
 Neither `js/app.js` nor `js/home.js` guards for missing data — both reference `items` at top level
 and would throw if `data.js` were absent or loaded second. Both script files open with a comment
 stating this. `about.html` is the exception: it doesn't load `js/data.js` at all, just
@@ -58,8 +63,9 @@ hash route — it's linked with a normal `href="about.html"`, same as `index.htm
 `#search-clear`, `#search-input-mobile`, `#search-results-mobile`, `#footer-updated`,
 `#nav-coursematerials`, `#nav-applets`, `#nav-videos`.
 
-`js/home.js` reads: `#mobile-menu`, `.c-topline`, `.c-banner`, `.hero-stat-num[data-stat="…"]`,
-`.course-stack-svg`, `.course-card` (expects exactly 3), and `.spotlight` as the hover target.
+`js/home.js` reads: `#mobile-menu`, `.c-topline`, `.c-banner`, `.ct-num[data-stat="…"]` (the count cards),
+`#applet-deck` (the hero applet stack), `.course-stack-svg`, `.course-card` (expects exactly 3), and
+`.spotlight` as the hover target.
 
 ## Mobile menu overlay
 `#mobile-menu` (`styles.css:213`) is `position: absolute` with no default `top`, so it floats over
@@ -311,7 +317,7 @@ units it's filed under (e.g. "Calculus I · Unit 4 / Calculus II · Unit 2", wit
 `<span>` — not just a `/` character mid-string — given enough horizontal margin to read as two
 distinct labels rather than one run-on line) rather than picking just one course to display.
 
-**Card-tile hover animation.** `tileSVG()` (`js/app.js`, `appletCardHTML()`'s tile) defaults to a
+**Card-tile hover animation.** `tileSVG()` (`js/tiles.js`, `appletCardHTML()`'s tile) defaults to a
 generic curve-plus-traveling-dot tile driven by the item's `curve` field, with `.ring1`/`.ring2`
 ripple markers **hardcoded at `cx="118" cy="26"`** (`css/styles.css`) — this only looks right for an
 open curve that starts on the left and ends near that point (the default curve and the Unit Circle
@@ -349,6 +355,6 @@ tile's edge clips it) needs its own `tileType` — a dedicated
 `tsTileSVG()`/`tsStartSpin()`/`tsStopSpin()`, `csTileSVG()`/`csStartSpin()`/`csStopSpin()`,
 `nmTileSVG()`/`nmStartSpin()`/`nmStopSpin()`, `rsTileSVG()`/`rsStartSpin()`/`rsStopSpin()`, or
 `stTileSVG()`/`stStartSpin()`/`stStopSpin()` in
-`js/app.js` for the pattern), registered in
+`js/tiles.js` for the pattern), registered in
 `tileSVG()`'s dispatch and given a matching CSS comment block in `css/styles.css`. Don't force a
 non-conforming curve through the generic tile just to avoid writing a new `tileType`.

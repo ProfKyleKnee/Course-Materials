@@ -170,7 +170,7 @@ unless a specific request says otherwise for that task.
 ├── .gitattributes        LF normalization; *.png/.ico/.jpg/.jpeg/.gif/.webp forced binary
 ├── assets/               Favicons and logo SVGs (static image files only)
 ├── css/                  Stylesheets (3 files)
-├── js/                   Scripts (4 files)
+├── js/                   Scripts
 ├── Course Materials/     Actual source files (PDF/DOCX) that data.js's items[] link to
 └── Applets/              Interactive React applets (source + shipped standalone HTML) — see §7
 ```
@@ -217,7 +217,7 @@ curved text) meant to stay legible at much smaller sizes than the full seal.
 ### HTML pages
 | File | Responsibility |
 |---|---|
-| `index.html` | Home only. Static markup: header, hero (title + description + a centered, full-width row of 5 stat numbers — each with its own icon, count-up animation, and staggered entrance fade), a gradient `.hub-divider` bar, then a "Find What You Need" section of four `.spotlight` cards (Browse by Course / Applets / Lecture Videos / About — the last links to `about.html`), footer. Loads `css/styles.css` + `css/home.css`, then `js/data.js` + `js/home.js`. |
+| `index.html` | Home only. Header; a hero (eyebrow, title, description, Browse by Course / Explore Applets buttons) beside a rotating stack of the finished applets, each card showing its tile animation from `js/tiles.js` next to a hand-written picture of the applet's controls (`DECK_UI` in `js/home.js`); five count cards (Courses, Applets, Worksheets, Guides & Notes, Lecture Videos — each a link with a hover animation and a count-up number; Applets counts finished applets only); the About spotlight row; footer. Built on the `homepage-layout-experimenting` branch from mockup A4 (`mockups/`). Loads `css/styles.css` + `css/home.css`, then `js/data.js` + `js/tiles.js` + `js/search.js` + `js/home.js`. |
 | `browse.html` | Shell for every other data-driven view. Its `<body>` contains only the header, mobile menu, an empty `<div id="page">` + `<div id="sidebar-card">`, and the footer. All page content is rendered into `#page` by `js/app.js`. Loads `css/styles.css` only, then `js/data.js` + `js/app.js`. |
 | `about.html` | Static bio page — photo, full bio paragraph, a course-pill list, and an email link, built from the shared `.detail-card`/`.item-pill`/`.file-link` components in `css/styles.css`. Not part of the SPA: plain `<a href>` nav links like `index.html`, no client-side routing. Loads `css/styles.css` + `css/about.css`, then `js/about.js` only — **no `js/data.js`**, since this page isn't data-driven. |
 

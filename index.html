@@ -48,63 +48,33 @@
   <a class="mobile-link" href="about.html">About</a>
 </div>
 
-<!-- ================= HERO: soft curve wash + title/explanation/stats ================= -->
-<div class="hero-full">
-  <div class="hero-bg-layer">
-    <!-- two overlapping curves for a bit more depth now that the hero has no ripple dot or
-         bio card competing for attention — the second is thinner and offset toward the top -->
-    <svg viewBox="0 0 1400 420" preserveAspectRatio="none" style="width:100%;height:100%;">
-      <path d="M700 420 C 850 200 1000 420 1150 220 S 1350 60 1450 200" stroke-width="34" fill="none"/>
-      <path d="M-50 60 C 150 200 320 10 520 130 S 900 260 1150 90" stroke-width="16" fill="none"/>
-    </svg>
-  </div>
-  <div class="hero-inner-wrap">
-    <div class="hero-text">
-      <div class="h-title">Teaching Materials Hub</div>
-      <div class="h-desc">Applets, worksheets, lecture guides, and videos for every course — <b>browse by course</b> or <b>explore by type</b>.</div>
-      <!-- numbers are filled in by renderHeroStats() in js/home.js, counting the same
-           js/data.js items array the browse pages count — never hardcode them here -->
-      <div class="hero-stats-row">
-        <div class="hero-stat">
-          <!-- static echo of the Browse-by-Course stack below (same rect geometry/rotation as
-               its .course-card pos-back/pos-mid/pos-front), rather than a generic education
-               icon, to tie the stat back to its own card -->
-          <div class="hero-stat-icon"><svg viewBox="0 0 24 24">
-            <rect x="6.5" y="5" width="13" height="9.5" rx="2" stroke="var(--accent)" fill="var(--soft)" transform="translate(-3.5,4) rotate(-15,13,9.75)"/>
-            <rect x="6.5" y="5" width="13" height="9.5" rx="2" stroke="var(--accent)" fill="var(--soft)" transform="translate(-1.75,2) rotate(-7,13,9.75)"/>
-            <rect x="6.5" y="5" width="13" height="9.5" rx="2" stroke="var(--accent)" fill="#fff"/>
-            <text x="13" y="11.2" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="6" fill="var(--accent)" stroke="none" font-weight="700">lim</text>
-          </svg></div>
-          <div class="hero-stat-num" data-stat="courses">&mdash;</div><div class="hero-stat-label">Courses</div>
-        </div>
-        <div class="hero-stat">
-          <div class="hero-stat-icon"><svg viewBox="-1 -1 27 26"><line x1="4" y1="21" x2="4" y2="3"/><line x1="4" y1="21" x2="4" y2="23" stroke-width="1.3"/><line x1="2" y1="19" x2="22" y2="19"/><line x1="4" y1="19" x2="2" y2="19" stroke-width="1.3"/><g transform="translate(1,-1.5)"><path d="M4.5 17.5C6 11 8 8.5 9.5 8.5S13 11 13.5 13.5 16 18.5 17.5 18.5 20 15 21 9.5"/><circle cx="21" cy="9.5" r="1.05" fill="var(--accent)" stroke="none"/><circle cx="21" cy="9.5" r="2.4" opacity="0.45"/><circle cx="21" cy="9.5" r="3.8" opacity="0.22"/></g></svg></div>
-          <div class="hero-stat-num" data-stat="Applet">&mdash;</div><div class="hero-stat-label">Applets</div>
-        </div>
-        <div class="hero-stat">
-          <div class="hero-stat-icon"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M16 3v3h3"/><line x1="8" y1="9" x2="15" y2="9"/><line x1="8" y1="12" x2="12" y2="12"/><path d="M9 15l5-5 2 2-5 5-2.5 0.5z"/></svg></div>
-          <div class="hero-stat-num" data-stat="Worksheet">&mdash;</div><div class="hero-stat-label">Worksheets</div>
-        </div>
-        <div class="hero-stat">
-          <div class="hero-stat-icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="4" y1="7" x2="7" y2="7" stroke-width="2.4"/><line x1="4" y1="11" x2="7" y2="11" stroke-width="2.4"/><line x1="4" y1="15" x2="7" y2="15" stroke-width="2.4"/><line x1="10" y1="7" x2="17" y2="7"/><line x1="10" y1="11" x2="17" y2="11"/><line x1="10" y1="15" x2="15" y2="15"/></svg></div>
-          <div class="hero-stat-num" data-stat="LectureGuideNotes">&mdash;</div><div class="hero-stat-label">Lecture<br>Guides/Notes</div>
-        </div>
-        <div class="hero-stat">
-          <div class="hero-stat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l5 2.5L10 13z" fill="var(--accent)" stroke="none"/><path d="M8 20h8M12 17v3"/></svg></div>
-          <div class="hero-stat-num" data-stat="LectureVideo">&mdash;</div><div class="hero-stat-label">Lecture Videos</div>
-        </div>
+<!-- ================= HERO: title, description and buttons on the left; a rotating stack of the
+     applets on the right, each card showing the applet's own tile animation beside a picture of
+     its controls. The stack is built by js/home.js from js/tiles.js (the same tiles the Applets
+     page uses), so a changed tile shows up here too. The cards aren't links. ================= -->
+<section class="home-hero">
+  <div class="hh-grid" aria-hidden="true"></div>
+  <div class="hh-inner">
+    <div class="hh-text">
+      <div class="hh-eyebrow">Learn · Practice · Explore</div>
+      <h1 class="hh-title">Teaching <em>Materials</em> Hub</h1>
+      <div class="hh-desc">Free applets, worksheets, lecture guides, and videos, organized section by section. Open to any student or instructor who wants them.</div>
+      <div class="hh-ctas">
+        <a class="hh-btn-p" href="browse.html">Browse by Course →</a>
+        <a class="hh-btn-s" href="browse.html#/applets">Explore Applets</a>
       </div>
     </div>
+    <div class="applet-deck" id="applet-deck" aria-label="Preview of the interactive applets" role="img"></div>
   </div>
-</div>
+</section>
 
-<div class="hub-divider"></div>
-
-<!-- ================= THREE SPOTLIGHTS: Browse by Course, Applets, Lecture Videos ================= -->
-<div class="type-sections">
-  <div class="section-label">Find What You Need</div>
-
-  <div class="spotlight">
+<!-- ================= COUNT CARDS: one per kind of material, each a link to its page. They
+     replace the old stat row and the Browse by Course / Applets / Lecture Videos spotlights.
+     Each is a .spotlight, so the hover animations in css/home.css (card shuffle, ripple, pencil,
+     page flip, video) play on it. Numbers are filled in by renderHeroStats() in js/home.js from
+     js/data.js — never hardcode them here. ================= -->
+<div class="count-row">
+  <a class="spotlight count-card" href="browse.html">
     <div class="spotlight-media">
       <svg class="course-stack-svg" viewBox="0 0 24 24">
         <g class="course-card pos-back">
@@ -121,16 +91,9 @@
         </g>
       </svg>
     </div>
-    <div class="spotlight-body">
-      <div class="spotlight-eyebrow">By course</div>
-      <a class="spotlight-title" href="browse.html">Browse by Course</a>
-      <div class="spotlight-desc">See everything for one class in a single place — worksheets, lecture guides and notes, applets, and videos, organized by unit. The most direct path if you already know which course you need.</div>
-      <a class="spotlight-btn" href="browse.html">See all Courses →</a>
-    </div>
-  </div>
-  <div class="section-divider"></div>
-
-  <div class="spotlight reverse">
+    <div class="ct-body"><div class="ct-num" data-stat="courses">&mdash;</div><div class="ct-lbl">Courses</div></div>
+  </a>
+  <a class="spotlight count-card" href="browse.html#/applets">
     <div class="spotlight-media spotlight-media-circle">
       <svg viewBox="-1 -1 27 26">
         <line x1="4" y1="21" x2="4" y2="3"/><line x1="2" y1="19" x2="22" y2="19"/><path d="M4.5 17.5C6 11 8 8.5 9.5 8.5S13 11 13.5 13.5 16 18.5 17.5 18.5 20 15 21 9.5"/>
@@ -141,16 +104,36 @@
         <circle class="ripple-ring delay1" cx="21" cy="9.5" r="3"/>
       </svg>
     </div>
-    <div class="spotlight-body">
-      <div class="spotlight-eyebrow">Interactive</div>
-      <a class="spotlight-title" href="browse.html#/applets">Applets</a>
-      <div class="spotlight-desc">Browser-based tools you can drag, adjust, and explore — built to make abstract ideas visual, from rotating quadric surfaces to walking a point around the unit circle. Available across Precalculus, Calculus III, and Linear Algebra.</div>
-      <a class="spotlight-btn" href="browse.html#/applets">See all Applets →</a>
+    <div class="ct-body"><div class="ct-num" data-stat="Applet">&mdash;</div><div class="ct-lbl">Applets</div></div>
+  </a>
+  <a class="spotlight count-card" href="browse.html#/worksheets">
+    <div class="spotlight-media">
+      <svg viewBox="0 0 24 24">
+        <path d="M5 3h11l3 3v15H5z"/><path d="M16 3v3h3"/>
+        <path class="ws-line ws-l1" d="M8 9q0.9-1.3 1.8 0t1.8 0 1.8 0 1.6 0"/>
+        <path class="ws-line ws-l2" d="M8 12q0.9-1.3 1.8 0t1.8 0 1.8 0 1.6 0"/>
+        <path class="ws-line ws-l3" d="M8 15q0.9-1.3 1.8 0t1.8 0"/>
+        <g class="ws-pencil"><path d="M0 0l0.7-2.3 5.2-5.2 1.6 1.6-5.2 5.2z" fill="#FFFFFF" stroke-linejoin="round"/><line x1="4.6" y1="-6.2" x2="6.2" y2="-4.6"/></g>
+      </svg>
     </div>
-  </div>
-  <div class="section-divider"></div>
-
-  <div class="spotlight">
+    <div class="ct-body"><div class="ct-num" data-stat="Worksheet">&mdash;</div><div class="ct-lbl">Worksheets</div></div>
+  </a>
+  <a class="spotlight count-card" href="browse.html#/lecture-guides-notes">
+    <div class="spotlight-media">
+      <svg viewBox="0 0 24 24">
+        <rect x="5.5" y="3" width="14.5" height="18" rx="2" fill="#FFFFFF"/>
+        <line x1="10" y1="8" x2="17" y2="8"/><line x1="10" y1="11.5" x2="15" y2="11.5"/><line x1="10" y1="15" x2="17" y2="15"/>
+        <g class="nb-page">
+          <rect x="5.5" y="3" width="14.5" height="18" rx="2" fill="#FFFFFF"/>
+          <rect class="nb-shade" x="5.5" y="3" width="14.5" height="18" rx="2" fill="var(--accent-2)" stroke="none" opacity="0"/>
+          <line x1="10" y1="7" x2="17" y2="7"/><line x1="10" y1="11" x2="17" y2="11"/><line x1="10" y1="15" x2="15" y2="15"/>
+        </g>
+        <line x1="4" y1="7" x2="7.5" y2="7" stroke-width="2.4"/><line x1="4" y1="11" x2="7.5" y2="11" stroke-width="2.4"/><line x1="4" y1="15" x2="7.5" y2="15" stroke-width="2.4"/>
+      </svg>
+    </div>
+    <div class="ct-body"><div class="ct-num" data-stat="LectureGuideNotes">&mdash;</div><div class="ct-lbl">Guides &amp; Notes</div></div>
+  </a>
+  <a class="spotlight count-card" href="browse.html#/lecture-videos">
     <div class="spotlight-media">
       <svg viewBox="0 0 24 24">
         <rect x="3" y="4" width="18" height="13" rx="2"/>
@@ -161,32 +144,24 @@
         <rect class="video-progress-bar" x="4.5" y="15.3" width="0" height="1.3" rx="0.65" fill="var(--accent)" stroke="none"/>
       </svg>
     </div>
-    <div class="spotlight-body">
-      <div class="spotlight-eyebrow">Recorded lectures</div>
-      <a class="spotlight-title" href="browse.html#/lecture-videos">Lecture Videos</a>
-      <div class="spotlight-desc">Recorded walkthroughs of key topics, organized into a playlist per course on YouTube. Section-level links throughout the site jump straight to the relevant part of the playlist. Currently covers Calculus I, Calculus II, and Calculus III.</div>
-      <a class="spotlight-btn" href="browse.html#/lecture-videos">See all Lecture Videos →</a>
-    </div>
-  </div>
-  <div class="section-divider"></div>
+    <div class="ct-body"><div class="ct-num" data-stat="LectureVideo">&mdash;</div><div class="ct-lbl">Lecture Videos</div></div>
+  </a>
+</div>
 
-  <!-- ================= ABOUT: closes out the card list. Plain spotlight row like its three
-       siblings — no special card background/border of its own, just the standard circular
-       media badge and accent-outlined button ================= -->
+<!-- ================= ABOUT: the one spotlight row left below the count cards ================= -->
+<div class="type-sections">
   <div class="spotlight reverse">
     <div class="spotlight-media spotlight-media-circle">
       <img src="assets/logo-seal-accent.svg" alt="Professor Kyle Knee seal" width="110" height="110">
     </div>
     <div class="spotlight-body">
-      <!-- title matches the "About" nav pill, same as the other three card titles match
-           theirs — the name moves to the eyebrow instead of being the headline -->
+      <!-- title matches the "About" nav pill; the name sits in the eyebrow -->
       <div class="spotlight-eyebrow">Kyle Knee</div>
       <a class="spotlight-title" href="about.html">About</a>
       <div class="spotlight-desc">Mathematics professor at Harper College, teaching Calculus, Statistics, Precalculus, Linear Algebra, and Discrete Mathematics.</div>
       <a class="spotlight-btn" href="about.html">More about me →</a>
     </div>
   </div>
-
 </div>
 
 <!-- ================= FOOTER ================= -->
@@ -218,6 +193,7 @@
 </div>
 
 <script src="js/data.js"></script>
+<script src="js/tiles.js"></script>
 <script src="js/search.js"></script>
 <script src="js/home.js"></script>
 
