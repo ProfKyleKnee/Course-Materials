@@ -147,6 +147,16 @@ PDF/Word toggle; type pages became light list rows with a Standard / Blended/Hon
 `/unit-<n>` and `/item/<id>` links redirect; and search offers section pages first. Video items gained
 `videoCount`/`videoSeconds` (counted off the YouTube playlists). See `.claude/rules/wiring.md`
 ("Course landing page, section pages, and type pages").
+Then the `page-redesign` branch (cut from `main` after the homepage merged, not yet merged), built
+from mockups in `mockups/` (`page-redesign.html`, `panel-styles.html`, `redesign-frame.html` +
+`redesign.css`/`redesign.js`, which still carry the pre-build versions): section pages got Learn and
+Practice as lavender outlined boards of separate white cards, top-aligned, with buttons stacked on the
+right on desktop, and hold one height per course so the footer doesn't jump; the top-level Worksheets /
+Guides / Videos pages became one accordion per course with closed unit rows inside (one open at a
+time), and the Applets page a gallery with a course switch (a course picker first on phones); courses
+in development dropped out of the course directory and type pages onto one "Coming later" line; applet
+counts became finished-only (`isFinishedApplet()`); and Calc III's older playlists were linked with an
+`olderRecording` note. See `.claude/rules/wiring.md` ("Top-level type pages").
 
 ---
 
@@ -287,7 +297,7 @@ whichever page script loads next:
 | `courseOrder` | array of strings | `["Precalculus", "Calculus I", "Calculus II", "Calculus III", "Linear Algebra", "Discrete", "Statistics"]` — display order and the canonical course-name spellings |
 | `typeOrder` | array of strings | `["Applet", "Worksheet", "LectureGuideNotes", "LectureVideo"]` |
 | `typeLabel` | object | Type key → human label (`Applet: "Applets"`, `LectureGuideNotes: "Lecture Guides/Notes"`, …) |
-| `coursesInDevelopment` | array of strings | Courses with no real materials wired up yet — currently `["Precalculus", "Linear Algebra", "Discrete", "Statistics"]`. Shared between `js/app.js` (caution-tape badge overlay, "In Development" pill, locks the course-directory-card against navigation — see "In-development course lock" under §4) and `js/home.js` (excluded from the hero "Courses" stat count). Remove a course from this list once its real catalog replaces the placeholder items. |
+| `coursesInDevelopment` | array of strings | Courses with no real materials wired up yet — currently `["Precalculus", "Linear Algebra", "Discrete", "Statistics"]`. Shared between `js/app.js` (left off the course directory and type pages except for one "Coming later" line, and out of their counts; caution-tape badge and "In Development" pill if a course page is reached directly — see "In-development course lock" in wiring.md) and `js/home.js` (excluded from the hero "Courses" stat count). Remove a course from this list once its real catalog replaces the placeholder items. |
 
 ### `items` schema
 

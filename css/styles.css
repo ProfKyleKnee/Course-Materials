@@ -437,51 +437,84 @@
   .rr-value { font-size: 13px; font-weight: 800; fill: var(--accent); font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; }
 
   .result-count { font-size: 12.5px; color: var(--eyebrow); margin-bottom: 6px; }
-  .empty-group-state { font-size: 13px; color: var(--muted); font-style: italic; padding: 4px 4px 6px; }
-
-  /* ---------- v16: carousel rows (top-level course carousels + tier-3 unit carousels) ---------- */
-  .carousel-block { margin-bottom: 30px; scroll-margin-top: 10px; }
-  /* v22: each course on the top-level pages is a bold headline row — glyph, large course name with
-     its count stacked underneath, and a "See all" pill — closed off by a 2px accent rule, with the
-     tiles sitting directly on the page background below it. The rule plus generous spacing between
-     courses is what separates them, replacing the old hairline divider. */
-  .course-carousel-list > .carousel-block + .carousel-block { margin-top: 44px; }
-  .course-section .carousel-header { padding-bottom: 12px; border-bottom: 2px solid var(--accent); margin-bottom: 16px; }
-  .course-section .carousel-title { white-space: nowrap; font-size: 22px; }
-  .course-section .carousel-title-row { flex-direction: column; align-items: flex-start; gap: 2px; flex-wrap: nowrap; }
-  .course-section .carousel-title-group { gap: 14px; }
-  .carousel-seeall { flex-shrink: 0; }
-  @media (max-width: 480px) {
-    .course-section .carousel-header { gap: 8px; }
-    .course-section .carousel-title-group { gap: 10px; }
-    .course-section .carousel-title { font-size: 19px; }
-    .carousel-seeall { padding: 5px 10px; font-size: 12px; }
+  /* ---------- v25: top-level type pages (coursePreviewsHTML in js/app.js, page-redesign branch).
+     One white accordion per live course; inside an open course, one closed row per unit with a
+     unit-colored edge. One course and one unit open at a time. The open/close animation is the
+     course page's .acc-body/.acc-inner grid trick. ---------- */
+  .mat-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 16px; }
+  .mat-list { display: flex; flex-direction: column; gap: 12px; }
+  .mat-acc { background: var(--card); border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(60,60,90,0.07); overflow: hidden; scroll-margin-top: 10px; }
+  .mat-acc-btn, .mat-head-static { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; background: none; border: 0; font: inherit; color: inherit; text-align: left; }
+  .mat-acc-btn { cursor: pointer; }
+  .mat-acc-btn:hover .mat-name { color: var(--accent); }
+  /* The course symbol badge (same glyphs as the course directory cards). */
+  .cc-glyph { width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0; background: #FFFFFF; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 700; }
+  .mat-text { display: block; min-width: 0; flex: 1; }
+  .mat-name { display: block; font-size: 18px; font-weight: 700; line-height: 1.25; }
+  .mat-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .mat-chev { width: 18px; height: 18px; flex-shrink: 0; color: var(--muted); transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+  .mat-chev svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .mat-acc.open > .mat-acc-btn .mat-chev, .mat-unit.open > .mat-unit-btn .mat-chev { transform: rotate(90deg); }
+  .mat-acc.open > .acc-body, .mat-unit.open > .acc-body { grid-template-rows: 1fr; }
+  .mat-units { border-top: 1px solid var(--border); padding: 4px 18px 14px; }
+  .mat-unit { border: 1px solid var(--border); border-left: 4px solid var(--uc); border-radius: 10px; margin-top: 8px; overflow: hidden; }
+  .mat-unit.open { background: #FBFBFE; }
+  .mat-unit-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .mat-unit-btn:hover .mu-title { color: var(--accent); }
+  .mat-unit .mat-chev, .mat-unit .mat-chev svg { width: 16px; height: 16px; }
+  .mu-text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .mu-text b { color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; font-size: 12px; }
+  .mu-title { font-weight: 700; font-size: 14px; }
+  .mu-n { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .mat-unit .lrow-list { margin: 0 14px 6px; padding: 0 10px; background: #FFFFFF; border-top: 1px solid var(--border); }
+  .mat-none { display: none; margin-top: 12px; font-size: 13px; color: var(--muted); font-style: italic; }
+  /* Standard / Advanced: data-track on .mat-list hides the other track's rows, counts and empty
+     units (Calc I's Extras is Advanced only), and shows Calc III's "Standard only" note. */
+  .mat-list[data-track="Standard"] .mat-split .lrow[data-sub="Blended"],
+  .mat-list[data-track="Blended"] .mat-split .lrow[data-sub="Standard"],
+  .mat-list[data-track="Standard"] .mu-n[data-for="Blended"],
+  .mat-list[data-track="Blended"] .mu-n[data-for="Standard"],
+  .mat-list[data-track="Standard"] .mat-unit[data-empty~="Standard"],
+  .mat-list[data-track="Blended"] .mat-unit[data-empty~="Blended"] { display: none; }
+  .mat-list[data-track="Blended"] .mat-units:not(.mat-split) .mat-unit { display: none; }
+  .mat-list[data-track="Blended"] .mat-none { display: block; }
+  /* Applets: a gallery block per course, with every tile showing. */
+  .mat-applets { padding: 14px; background: #F7F8FD; border-top: 1px solid var(--border); }
+  .mat-applets .applet-grid { margin: 0; }
+  .ap-block[hidden] { display: none; }
+  /* Courses still in development: one line naming them, on the type pages and the course directory. */
+  .mat-dev { border: 1px dashed var(--border); border-radius: 16px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; color: var(--muted); }
+  .mat-dev-t { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: var(--eyebrow); }
+  .mat-dev-c { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+  .mat-dev-c .cc-glyph { width: 30px; height: 30px; border-radius: 9px; opacity: 0.7; }
+  .cd-later { margin-top: 18px; }
+  /* The applets course switch: a four-way version of the sliding toggle (All + three courses). */
+  .seg.seg-4 { grid-template-columns: repeat(4, 1fr); }
+  .seg-4 .seg-thumb { width: calc(25% - 1.5px); }
+  .seg-4[data-i="1"] .seg-thumb { transform: translateX(100%); }
+  .seg-4[data-i="2"] .seg-thumb { transform: translateX(200%); }
+  .seg-4[data-i="3"] .seg-thumb { transform: translateX(300%); }
+  .seg-4[data-i="2"] button:nth-of-type(3), .seg-4[data-i="3"] button:nth-of-type(4) { color: var(--accent); }
+  /* The phone's "Choose a course" picker, shown only until a course (or See all) is picked. */
+  .ap-picker { display: none; }
+  .ap-picker-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px 4px; }
+  .ap-picker-t { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: var(--eyebrow); }
+  .ap-all { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 6px 10px 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--accent); cursor: pointer; }
+  .ap-all .mat-chev, .ap-all .mat-chev svg { width: 15px; height: 15px; color: var(--accent); }
+  .ap-pick { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; margin-bottom: 10px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  @media (max-width: 640px) {
+    .ap-unpicked .ap-picker { display: block; }
+    .ap-unpicked .ap-filter, .ap-unpicked .ap-block { display: none; }
+    .ap-filter .seg { display: grid; width: 100%; }
+    .seg-4 button { padding-left: 4px; padding-right: 4px; }
+    .mat-controls { flex-direction: column; align-items: stretch; }
+    .mat-controls .seg { display: grid; width: 100%; }
+    .mat-acc-btn, .mat-head-static { padding: 12px 14px; }
+    .mat-units { padding: 2px 10px 12px; }
+    .mat-unit-btn { padding: 10px 12px; gap: 8px; }
+    .mu-text { flex-direction: column; gap: 1px; }
+    .mat-unit .lrow-list { margin: 0 8px 4px; padding: 0 6px; }
   }
-  .carousel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-  .carousel-title { font-size: 18px; font-weight: 700; cursor: pointer; }
-  .carousel-title:hover { color: var(--accent); text-decoration: underline; }
-  .carousel-seeall { font-size: 13px; font-weight: 600; color: var(--accent); background: var(--soft); border-radius: 16px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
-  .carousel-seeall:hover { background: var(--accent); color: #FFFFFF; }
-  /* v19: course glyph badge + inline item count on the top-level course carousels (Applets and
-     Lecture Videos overview pages, coursePreviewsHTML) -- reuses the same courseSymbol glyphs as
-     the course-directory-card badge instead of introducing per-course color, since color there is
-     already spoken for by --unit-color on the course's own tier3 page. */
-  .carousel-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .cc-glyph {
-    width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0;
-    background: #FFFFFF; border: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 700;
-  }
-  .carousel-title-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
-  .carousel-count { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  /* v21: one-row preview on the top-level Applets/Lecture Videos/Worksheets/Guides pages. The grid
-     keeps its normal auto-fill columns (so it wraps to the page width), but every row after the
-     first is sized to 0 and clipped by overflow:hidden, leaving exactly one row of tiles with a
-     "See all" link above it. The top/side padding and matching negative margin give the hover lift
-     and shadow room inside the clip. There is deliberately no bottom padding: the first hidden row
-     starts exactly where the visible row ends, so any padding there would show a sliver of the
-     next row's cards. The cost is a faint shadow clipped along the visible row's bottom edge. */
-  .preview-row { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; padding: 4px 4px 0; margin: -4px -4px 0; }
 
   /* ---------- v21: course+type pages — one collapsible section per unit ---------- */
   .expand-all-btn { margin-left: auto; border: 1px solid var(--border); background: var(--card); color: var(--accent); border-radius: 18px; padding: 6px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
@@ -628,29 +661,30 @@
   .pn-link svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
   .pn-pills .pn-link { font-size: 12.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); }
   .pn-pills .pn-link:hover { background: var(--soft); }
-  /* v24: Learn and Practice are two white panels, each with a header bar and its items as rows
-     split by hairlines. Stacked by default; side by side at a fixed half each once the screen is
-     wide enough. Rows only stack, so a third worksheet or an applet makes its panel taller without
-     shifting any other item. */
-  .sp-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+  /* v25: Learn and Practice are two lavender boards with a firm blue-gray outline, each holding its
+     items as separate white cards (page-redesign branch; the colors were picked in
+     mockups/panel-styles.html). Stacked by default; side by side at a fixed half each once the
+     screen is wide enough. Cards only stack, so a third worksheet or an applet makes its board
+     taller without shifting any other item. align-content: start keeps the spare height that
+     holdSectionHeight() (js/app.js) adds below both boards, not between them. */
+  .sp-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 18px; align-items: start; align-content: start; }
   @media (min-width: 1100px) { .sp-body.sp-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-  .sp-col { background: var(--card); border-radius: 16px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); border: 1px solid var(--border); overflow: hidden; }
-  .sp-col-head { display: flex; align-items: center; gap: 9px; padding: 12px 18px; background: var(--bg); border-bottom: 1px solid var(--border); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 800; color: var(--text); }
-  .sp-col-icon { width: 26px; height: 26px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); }
+  .sp-col { background: #F3F4FC; border-radius: 18px; border: 1.5px solid #8F99D8; padding: 0 10px 10px; overflow: hidden; }
+  .sp-col-head { display: flex; align-items: center; gap: 9px; margin: 0 -10px 10px; padding: 12px 18px; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 800; color: var(--accent); }
+  .sp-col-icon { width: 26px; height: 26px; border-radius: 8px; background: var(--soft); display: flex; align-items: center; justify-content: center; color: var(--accent); }
   .sp-col-icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .sp-cards { display: flex; flex-direction: column; }
-  /* A row is a large type icon, a short label ("Standard worksheet", "Videos") with any notes under
-     it, then its buttons on the right — no title repeating the section's name. The buttons drop
-     below the label when the row gets narrow. */
-  .sp-card { padding: 14px 18px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; scroll-margin: 80px; }
-  .sp-card + .sp-card { border-top: 1px solid var(--border); }
+  .sp-cards { display: flex; flex-direction: column; gap: 8px; }
+  /* A card is a large type icon, a short label ("Standard worksheet", "Videos") with any notes under
+     it, then its buttons. Everything lines up along the top of the card. On a phone the buttons
+     drop below the label in a full-width row; from 641px up they stack in a column on the right. */
+  .sp-card { background: var(--card); border: 1px solid #E2E4F3; border-radius: 12px; padding: 14px 18px; display: flex; align-items: flex-start; flex-wrap: wrap; gap: 12px 16px; scroll-margin: 80px; }
   /* The card an old item link (or a search result) pointed at: a ring that stays, plus a brief tint. */
   .sp-card-hl { box-shadow: inset 0 0 0 2px var(--accent-2); animation: sp-card-flash 2.4s ease-out; }
   @keyframes sp-card-flash { from { background: var(--soft); } to { background: var(--card); } }
-  .sp-card-head { display: flex; align-items: center; gap: 14px; flex: 1 1 220px; min-width: 0; }
+  .sp-card-head { display: flex; align-items: flex-start; gap: 14px; flex: 1 1 220px; min-width: 0; }
   .sp-type-icon { width: 46px; height: 46px; border-radius: 13px; background: var(--soft); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .sp-type-icon svg { width: 27px; height: 27px; stroke: var(--accent); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .sp-card-text { min-width: 0; }
+  .sp-card-text { min-width: 0; padding-top: 3px; }
   .sp-label { font-size: 15px; font-weight: 700; line-height: 1.3; }
   .sp-label .item-pill, .lrow-t .item-pill { margin-top: 0; vertical-align: 1px; }
   .sp-label .recent-badge, .lrow-t .recent-badge { vertical-align: 1px; }
@@ -659,6 +693,12 @@
      short warning in the same amber as the In Progress pill. */
   .sp-note-older { color: #9A6512; font-style: italic; }
   .sp-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (min-width: 641px) {
+    .sp-card { flex-wrap: nowrap; }
+    .sp-btns { flex: 0 0 128px; flex-direction: column; gap: 6px; }
+    .sp-btns > * { width: 100%; }
+    .sp-btns .sp-btn { justify-content: center; width: 100%; }
+  }
   /* Every card button is the same soft pill; no one action is styled as primary. */
   .sp-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; min-height: 36px; border-radius: 10px; background: var(--soft); color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background 0.15s; }
   .sp-btn:hover { background: #E0E4F8; }
