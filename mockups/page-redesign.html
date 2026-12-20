@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page redesign mockups</title>
+<!-- Mockup only (page-redesign branch). Shows the real browse.html beside mockups/redesign-frame.html,
+     a copy of it that also loads mockups/redesign.css and redesign.js. Nothing here changes the live site. -->
+<style>
+  :root { --accent: #3B4FC2; --text: #3A3A3C; --muted: #6E6E86; --border: #DCDCF0; --bg: #ECEDF4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+  .bar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--border); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+  .bar h1 { font-size: 15px; margin: 0 6px 0 0; }
+  .grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .grp span { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-right: 2px; }
+  .grp button { border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 20px; padding: 6px 13px; font: inherit; font-size: 13px; cursor: pointer; }
+  .grp button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .note { max-width: 1100px; margin: 16px auto 0; padding: 0 18px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .stage { display: flex; justify-content: center; gap: 28px; padding: 18px; flex-wrap: wrap; }
+  .frame-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .frame-wrap b { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .phone iframe { width: 390px; height: 800px; border: 0; border-radius: 28px; box-shadow: 0 0 0 10px #1f2033, 0 12px 40px rgba(0,0,0,0.25); background: #fff; }
+  .desk { width: 100%; max-width: 1280px; }
+  .desk .clip { width: 100%; overflow: hidden; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); background: #fff; }
+  .desk iframe { width: 1280px; height: 900px; border: 0; transform-origin: 0 0; display: block; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Page redesign</h1>
+  <div class="grp" id="g-view"><span>Page</span>
+    <button data-v="section" class="on">Section page</button>
+    <button data-v="courses">Courses</button>
+    <button data-v="worksheets">Worksheets</button>
+    <button data-v="lecture-guides-notes">Guides &amp; Notes</button>
+    <button data-v="lecture-videos">Videos</button>
+    <button data-v="applets">Applets</button>
+  </div>
+  <div class="grp" id="g-width"><span>Width</span>
+    <button data-v="phone" class="on">Phone</button>
+    <button data-v="desk">Desktop</button>
+  </div>
+  <div class="grp" id="g-shade"><span>Panels</span>
+    <button data-v="outline" class="on">A · Outline</button>
+    <button data-v="lavender">B · Lavender</button>
+    <button data-v="header">C · Blue header</button>
+    <button data-v="edge">D · Accent edge</button>
+  </div>
+  <div class="grp" id="g-side" style="display:none"><span>Show</span>
+    <button data-v="new" class="on">Proposed</button>
+    <button data-v="old">Now</button>
+  </div>
+</div>
+<p class="note" id="note"></p>
+<div class="stage" id="stage"></div>
+
+<script>
+const opt = { view: 'section', width: 'phone', shade: 'outline', side: 'new' };
+const routes = {
+  section: '/course-materials/CalculusII/section-5.2',
+  courses: '/course-materials', worksheets: '/worksheets', 'lecture-guides-notes': '/lecture-guides-notes',
+  'lecture-videos': '/lecture-videos', applets: '/applets',
+};
+const notes = {
+  section: 'Pick a panel style (A–D). Every option keeps each item as its own outlined white card, top-aligned, with buttons stacked on the right on desktop. The page holds the height of the course’s tallest section, so the footer stays put as you click Previous/Next.',
+  materials: 'Each course is an accordion; only one opens at a time. Opening one lists everything for that course by unit, with the file buttons right there, so nothing here sends you to another page first. Courses still in development sit on one Coming later line.',
+  courses: 'Only the live courses get cards; the four still in development share one Coming later line underneath, in place of four locked cards with caution tape.',
+  applets: 'Applets stay a gallery: one block per course with every tile showing, no accordion and no See all.',
+};
+
+function makeFrame(proposed) {
+  const f = document.createElement('iframe');
+  f.src = proposed ? 'redesign-frame.html?board=' + opt.shade + '#' + routes[opt.view] : '../browse.html#' + routes[opt.view];
+  if (proposed) f.name = 'board-' + opt.shade;  // read by redesign.js (a ?board= query is dropped by some servers' redirects)
+  return f;
+}
+function fitDesk() {
+  document.querySelectorAll('.desk').forEach(dk => {
+    const f = dk.querySelector('iframe'), clip = dk.querySelector('.clip');
+    const k = Math.min(1, clip.clientWidth / 1280);
+    f.style.transform = `scale(${k})`;
+    clip.style.height = (900 * k) + 'px';
+  });
+}
+function render() {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = '';
+  document.getElementById('note').textContent = notes[opt.view] || notes.materials;
+  document.getElementById('g-side').style.display = opt.width === 'desk' ? '' : 'none';
+  const sides = opt.width === 'phone' ? [false, true] : [opt.side === 'new'];
+  sides.forEach(p => {
+    const wrap = document.createElement('div');
+    wrap.className = 'frame-wrap ' + opt.width;
+    wrap.innerHTML = `<b>${p ? 'Proposed' : 'Now'}</b>`;
+    const f = makeFrame(p);
+    if (opt.width === 'desk') { const clip = document.createElement('div'); clip.className = 'clip'; clip.appendChild(f); wrap.appendChild(clip); }
+    else wrap.appendChild(f);
+    stage.appendChild(wrap);
+  });
+  fitDesk();
+}
+['view', 'width', 'shade', 'side'].forEach(key => {
+  document.getElementById('g-' + key).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    opt[key] = b.dataset.v;
+    b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    render();
+  });
+});
+window.addEventListener('resize', fitDesk);
+render();
+</script>
+</body>
+</html>

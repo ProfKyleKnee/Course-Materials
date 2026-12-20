@@ -1,0 +1,136 @@
+/* Mockup only (page-redesign branch): the proposed section-page and materials-page styles,
+   loaded by mockups/redesign-frame.html after css/styles.css. The panel look is picked by a class
+   on <html> (board-outline, board-lavender, board-header, board-edge), set from ?board=. */
+
+/* ---------- section page: shared card layout ---------- */
+/* align-content: start keeps the height hold's spare space below both panels, not between them. */
+.sp-body { gap: 22px; align-content: start; }
+.sp-col { border-radius: 18px; padding: 0 10px 10px; box-shadow: none; }
+.sp-col-head { background: transparent; border-bottom: 0; padding: 13px 8px 11px; font-size: 13px; }
+.sp-cards { gap: 8px; }
+.sp-card { background: #FFFFFF; border-radius: 12px; border: 1px solid #E2E4F3; }
+.sp-card + .sp-card { border-top: 1px solid #E2E4F3; }
+
+/* Titles, icon and buttons all line up along the top of the card instead of its middle. */
+.sp-card { align-items: flex-start; }
+.sp-card-head { align-items: flex-start; }
+.sp-card-text { padding-top: 3px; }
+
+/* Desktop: the buttons stack in a column on the right of each card. Phones keep the full-width
+   row of buttons under the label (styles.css's 640px rules). */
+@media (min-width: 641px) {
+  .sp-card { flex-wrap: nowrap; }
+  .sp-card-head { flex: 1 1 auto; }
+  .sp-btns { flex: 0 0 128px; flex-direction: column; gap: 6px; }
+  .sp-btns > * { width: 100%; }
+  .sp-btns .sp-btn { justify-content: center; width: 100%; }
+}
+
+/* A: Outline. White panel with a firm blue-gray border; cards outlined inside it. */
+html.board-outline .sp-col { background: #FFFFFF; border: 1.5px solid #BFC5E8; }
+html.board-outline .sp-col-head { color: var(--accent); }
+html.board-outline .sp-col-icon { background: var(--soft); border: 0; }
+
+/* B: Lavender fill. The site's own --soft lavender behind the cards, with a matching border. */
+html.board-lavender .sp-col { background: var(--soft); border: 1px solid #D4D8F2; }
+html.board-lavender .sp-col-head { color: #2F3A8F; }
+html.board-lavender .sp-col-icon { background: #FFFFFF; border: 0; }
+html.board-lavender .sp-card { border-color: #DCDFF4; box-shadow: 0 1px 2px rgba(59,79,194,0.06); }
+
+/* C: Blue header. A solid accent bar names the panel; a pale filler sits behind the cards. */
+html.board-header .sp-col { background: #F7F8FD; border: 1px solid #D4D8F2; padding: 0 10px 10px; overflow: hidden; }
+html.board-header .sp-col-head { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #FFFFFF; margin: 0 -10px 10px; padding: 11px 18px; }
+html.board-header .sp-col-icon { background: rgba(255,255,255,0.18); border: 0; color: #FFFFFF; }
+
+/* D: Accent edge. White panel, thin border, a thick accent stripe across the top, pale filler. */
+html.board-edge .sp-col { background: #F8F8FD; border: 1px solid #D9DCF0; border-top: 5px solid var(--accent); }
+html.board-edge .sp-col-head { color: #2A2F5E; }
+html.board-edge .sp-col-icon { background: #FFFFFF; border: 1px solid #D9DCF0; }
+
+/* Custom: driven by CSS variables that mockups/panel-styles.html sends in (see redesign.js). */
+html.board-custom { --pb-w: 1.5px; --pb-c: #8F99D8; --pf-learn: #F3F4FC; --pf-practice: #F3F4FC; --cb: 1px solid #E2E4F3; --ph: var(--accent); --ph-bg: transparent; --ph-rule: 0px; }
+html.board-custom .sp-col { background: var(--pf-learn); border: var(--pb-w) solid var(--pb-c); overflow: hidden; }
+html.board-custom .sp-col-practice { background: var(--pf-practice); }
+html.board-custom .sp-col-head { color: var(--ph); background: var(--ph-bg); margin: 0 -10px 10px; padding: 12px 18px; border-bottom: var(--ph-rule) solid var(--pb-c); }
+html.board-custom .sp-col-icon { background: var(--soft); border: 0; }
+html.board-custom .sp-card, html.board-custom .sp-card + .sp-card { border: var(--cb); }
+
+/* ---------- materials pages: one accordion per course, one open at a time ---------- */
+.mat-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 16px; }
+.mat-list { display: flex; flex-direction: column; gap: 12px; }
+.mat-acc { background: #FFFFFF; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(60,60,90,0.07); overflow: hidden; }
+.mat-acc-btn { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.mat-acc-btn:hover .mat-name { color: var(--accent); }
+.mat-acc-btn .cc-glyph { flex-shrink: 0; }
+.mat-text { min-width: 0; flex: 1; }
+.mat-name { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.mat-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.mat-chev { width: 18px; height: 18px; flex-shrink: 0; color: var(--muted); transition: transform 0.2s; }
+.mat-chev svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+.mat-acc.open > .mat-acc-btn .mat-chev { transform: rotate(90deg); }
+.mat-body { display: none; border-top: 1px solid var(--border); padding: 4px 18px 14px; }
+.mat-acc.open .mat-body { display: block; }
+.mat-unit-h { display: flex; align-items: baseline; gap: 10px; margin: 16px 0 2px; padding-left: 10px; border-left: 4px solid var(--uc); font-size: 13px; }
+.mat-unit-h b { color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; font-size: 12px; }
+.mat-unit-h span { font-weight: 700; }
+.mat-body .lrow-list { border-top: 1px solid var(--border); }
+/* Units inside an open course: closed rows with a unit-color edge, one open at a time. */
+.mat-unit { border: 1px solid var(--border); border-left: 4px solid var(--uc); border-radius: 10px; margin-top: 8px; overflow: hidden; }
+.mat-unit-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.mat-unit-btn:hover .mu-title { color: var(--accent); }
+.mu-text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.mu-text b { color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; font-size: 12px; }
+.mu-title { font-weight: 700; font-size: 14px; }
+.mu-n { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+body[data-track="Standard"] .mu-n[data-for="Blended"], body[data-track="Blended"] .mu-n[data-for="Standard"] { display: none; }
+/* A unit with nothing on the chosen track (Calc I's Extras is Advanced only) drops out. */
+body[data-track="Standard"] .mat-unit[data-empty~="Standard"], body[data-track="Blended"] .mat-unit[data-empty~="Blended"] { display: none; }
+.mat-unit .mat-chev { width: 16px; height: 16px; }
+.mat-unit.open .mat-chev { transform: rotate(90deg); }
+.mat-unit-body { display: none; padding: 0 14px 6px; }
+.mat-unit.open .mat-unit-body { display: block; }
+.mat-unit.open { background: #FBFBFE; }
+.mat-unit-body .lrow-list { background: #FFFFFF; }
+body[data-track="Standard"] .mat-body .lrow[data-sub="Blended"],
+body[data-track="Blended"] .mat-body .lrow[data-sub="Standard"] { display: none; }
+.mat-applets { padding: 14px; background: #F7F8FD; border-top: 1px solid var(--border); }
+.mat-applets .applet-grid { margin: 0; }
+.mat-head-static { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+.mat-dev { border: 1px dashed var(--border); border-radius: 16px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; color: var(--muted); }
+.mat-dev-t { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: var(--eyebrow); }
+.mat-dev-c { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+.mat-dev-c .cc-glyph { width: 30px; height: 30px; border-radius: 9px; opacity: 0.7; }
+.cd-later { margin-top: 18px; }
+/* ---------- applets page: course filter (desktop and phone) and course picker (phone) ---------- */
+/* A four-way version of the site's sliding toggle (All + three courses). */
+.seg.seg-4 { grid-template-columns: repeat(4, 1fr); }
+.seg-4 .seg-thumb { width: calc(25% - 1.5px); }
+.seg-4[data-i="1"] .seg-thumb { transform: translateX(100%); }
+.seg-4[data-i="2"] .seg-thumb { transform: translateX(200%); }
+.seg-4[data-i="3"] .seg-thumb { transform: translateX(300%); }
+.seg-4[data-i="2"] button:nth-of-type(3), .seg-4[data-i="3"] button:nth-of-type(4) { color: var(--accent); }
+.ap-block[hidden] { display: none; }
+/* The picker only exists on phones, and only until a course (or All) is chosen. */
+.ap-picker { display: none; }
+.ap-picker-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px 4px; }
+.ap-picker-t { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: var(--eyebrow); }
+.ap-all { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 6px 10px 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--accent); cursor: pointer; }
+.ap-all .mat-chev { width: 15px; height: 15px; color: var(--accent); }
+.ap-all .mat-chev svg { width: 15px; height: 15px; }
+.ap-pick { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; margin-bottom: 10px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ap-pick .cc-glyph { flex-shrink: 0; }
+@media (max-width: 640px) {
+  body[data-ap=""] .ap-picker { display: block; }
+  body[data-ap=""] .ap-filter, body[data-ap=""] .ap-blocks .ap-block { display: none; }
+  .ap-filter .seg { display: grid; width: 100%; }
+  .seg-4 button { padding-left: 4px; padding-right: 4px; }
+}
+@media (max-width: 640px) {
+  .mat-acc-btn, .mat-head-static { padding: 12px 14px; }
+  .mat-body { padding: 2px 10px 12px; }
+  .mat-unit-btn { padding: 10px 12px; gap: 8px; }
+  .mu-text { flex-direction: column; gap: 1px; }
+  .mat-unit-body { padding: 0 8px 4px; }
+  .mat-controls { flex-direction: column; align-items: stretch; }
+  .mat-controls .seg { display: grid; width: 100%; }
+}

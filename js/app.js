@@ -318,6 +318,8 @@
     if (state.level === 'tier2' && state.entry === 'course') return { path: statePath(state), label: state.course };
     return null;
   }
+  // A finished applet: not an Under Construction placeholder and has a real link to open.
+  function isFinishedApplet(a) { return !a.underConstruction && !!a.launchUrl && a.launchUrl !== '#'; }
   function appletHref(a) {
     const back = appletBackInfo();
     if (!back) return a.launchUrl;
@@ -878,6 +880,7 @@
         <div class="sp-card-text">
           <div class="sp-label">${cardLabelOf(i, page)}${itemPillsHTML(i, true)}</div>
           ${notes.map(t => `<div class="sp-note">${t}</div>`).join('')}
+          ${i.olderRecording ? `<div class="sp-note sp-note-older">Older recording: may not match the current Guide &amp; Notes</div>` : ''}
         </div>
       </div>
       ${btns ? `<div class="sp-btns">${btns}</div>` : ''}
@@ -1041,7 +1044,7 @@
   }
   function typeRowHTML(i, showSubtype) {
     const key = itemHomeKey(i);
-    const meta = i.type === 'LectureVideo' ? videoMetaText(i) : '';
+    const meta = i.type === 'LectureVideo' ? [videoMetaText(i), i.olderRecording ? 'older recording' : ''].filter(Boolean).join(' · ') : '';
     const href = key ? sectionHref(i.course, key) : '#';
     return `<div class="lrow">
       <a class="lrow-main" href="${href}" onclick="openDetail('${i.id}'); return false;">
@@ -1232,7 +1235,8 @@
         const info = courseInfo[c] || {};
         const sym = courseSymbol[c] || { text: '', size: '20px' };
         const counts = typeOrder.map(t => {
-          const n = items.filter(i => i.course === c && i.type === t).length;
+          // Applets count finished ones only (see isFinishedApplet).
+          const n = items.filter(i => i.course === c && i.type === t && (t !== 'Applet' || isFinishedApplet(i))).length;
           return n ? `<span class="cd-count-chip">${typeLabel[t]}: ${n}</span>` : null;
         }).filter(Boolean).join('');
         const devLocked = isInDevelopment(c);
@@ -1281,8 +1285,12 @@
       const all = items.filter(i => i.type === t);
       const pageTitle = t === 'Applet' ? 'All Applets' : typeLabel[t];
       const unitLabel = t === 'Applet' ? 'applet' : (t === 'LectureVideo' ? 'video section' : 'item');
-      const courseCount = courseOrder.filter(c => all.some(a => a.course === c)).length;
-      const chips = [`${all.length} ${unitLabel}${all.length === 1 ? '' : 's'}`, `${courseCount} course${courseCount === 1 ? '' : 's'}`];
+      // Applets count finished ones only, once each, the same rule as the homepage's count
+      // (js/home.js): no Under Construction placeholders, and a cross-listed applet (the Riemann
+      // Sum Explorer) counts once. The course chip then counts courses with a finished applet.
+      const counted = t === 'Applet' ? all.filter((i, k) => isFinishedApplet(i) && all.findIndex(j => j.launchUrl === i.launchUrl) === k) : all;
+      const courseCount = courseOrder.filter(c => counted.some(a => a.course === c)).length;
+      const chips = [`${counted.length} ${unitLabel}${counted.length === 1 ? '' : 's'}`, `${courseCount} course${courseCount === 1 ? '' : 's'}`];
       setPageHeader(titleBlockHTML(t, pageTitle, null, chips));
       page.innerHTML = `
         ${coursePreviewsHTML(t)}
