@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section panel styles</title>
+<!-- Mockup only (page-redesign branch). The outline panel style on the section page, with pickers
+     for border width and color, the grouping fill behind each panel's cards, the card outline and
+     the panel label. Both frames load mockups/redesign-frame.html; each change is posted into
+     them (redesign.js applies it as CSS variables), so nothing reloads. -->
+<style>
+  :root { --accent: #3B4FC2; --text: #3A3A3C; --muted: #6E6E86; --border: #DCDCF0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: #E9EAF2; color: var(--text); }
+  .bar { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px 26px; }
+  .bar h1 { grid-column: 1 / -1; font-size: 15px; margin: 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .bar h1 select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); }
+  .grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .grp > span { width: 100%; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .grp button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 20px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .grp button.on { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.15); display: inline-block; }
+  .stage { display: flex; justify-content: center; align-items: flex-start; gap: 26px; padding: 18px; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .col b { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .phone iframe { width: 390px; height: 780px; border: 0; border-radius: 28px; box-shadow: 0 0 0 10px #1f2033, 0 12px 40px rgba(0,0,0,0.25); background: #fff; }
+  .desk { flex: 1 1 560px; max-width: 1100px; }
+  .desk .clip { width: 100%; overflow: hidden; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); background: #fff; }
+  .desk iframe { width: 1280px; height: 860px; border: 0; transform-origin: 0 0; display: block; }
+  .readout { grid-column: 1 / -1; font: 12px ui-monospace, Consolas, monospace; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <h1>Section panels: outline style
+    <select id="page-pick" aria-label="Section shown">
+      <option value="/course-materials/CalculusII/section-5.2">Calc II 5.2 (guide, videos, applet, 2 worksheets)</option>
+      <option value="/course-materials/CalculusIII/section-5.4">Calc III 5.4 (older-recording note)</option>
+      <option value="/course-materials/CalculusI/section-2.3.2">Calc I 2.3.2 (split section)</option>
+      <option value="/course-materials/CalculusI/section-2.0">Calc I Skills Check 1</option>
+    </select>
+  </h1>
+</div>
+<div class="stage" id="stage"></div>
+
+<script>
+// Each group sets one or more CSS variables in the frames. The first option is the default.
+const groups = [
+  { key: 'w', label: 'Panel border width', opts: [['1px', '1px'], ['1.5px', '1.5px'], ['2px', '2px'], ['3px', '3px']], def: 1, vars: v => ({ '--pb-w': v }) },
+  { key: 'c', label: 'Panel border color', swatch: true, opts: [['Light', '#DCDCF0'], ['Medium', '#BFC5E8'], ['Strong', '#8F99D8'], ['Accent', '#3B4FC2']], def: 2, vars: v => ({ '--pb-c': v }) },
+  { key: 'fl', label: 'Learn fill (behind the cards)', swatch: true, opts: fills(), def: 2, vars: v => ({ '--pf-learn': v }) },
+  { key: 'fp', label: 'Practice fill', swatch: true, opts: fills(), def: 2, vars: v => ({ '--pf-practice': v }) },
+  { key: 'cb', label: 'Card outline', opts: [['None', '1px solid transparent'], ['Hairline', '1px solid #E2E4F3'], ['Medium', '1px solid #CDD2EE'], ['Match panel', 'var(--pb-w) solid var(--pb-c)']], def: 1, vars: v => ({ '--cb': v }) },
+  { key: 'h', label: 'Panel label', opts: [['Blue text', 'text'], ['Blue text + rule', 'rule'], ['White band', 'band'], ['Blue band', 'blue']], vars: v => ({
+      '--ph': v === 'blue' ? '#FFFFFF' : 'var(--accent)',
+      '--ph-bg': v === 'band' ? '#FFFFFF' : v === 'blue' ? 'linear-gradient(135deg, var(--accent), var(--accent-2))' : 'transparent',
+      '--ph-rule': (v === 'rule' || v === 'band') ? 'var(--pb-w)' : '0px' }) },
+];
+function fills() {
+  return [['White', '#FFFFFF'], ['Mist', '#FAFAFE'], ['Lavender', '#F3F4FC'], ['Soft', '#EDEEFA'], ['Ice blue', '#EEF3FB'], ['Sage', '#F1F6F3'], ['Sand', '#F8F6F1']];
+}
+const pick = {};
+groups.forEach(g => { pick[g.key] = g.opts[g.def || 0][1]; });
+
+const bar = document.getElementById('bar');
+groups.forEach(g => {
+  const el = document.createElement('div');
+  el.className = 'grp';
+  el.innerHTML = `<span>${g.label}</span>` + g.opts.map(([name, val]) =>
+    `<button data-v="${val}" class="${val === pick[g.key] ? 'on' : ''}">${g.swatch ? `<i class="sw" style="background:${val}"></i>` : ''}${name}</button>`).join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pick[g.key] = b.dataset.v;
+    el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    send();
+  });
+  bar.appendChild(el);
+});
+const readout = document.createElement('div');
+readout.className = 'readout';
+bar.appendChild(readout);
+
+function allVars() { return Object.assign({}, ...groups.map(g => g.vars(pick[g.key]))); }
+function send() {
+  const v = allVars();
+  document.querySelectorAll('iframe').forEach(f => f.contentWindow && f.contentWindow.postMessage({ panelVars: v }, '*'));
+  readout.textContent = groups.map(g => `${g.label}: ${(g.opts.find(o => o[1] === pick[g.key]) || [''])[0]}`).join('  ·  ');
+}
+window.addEventListener('message', e => { if (e.data && e.data.panelReady) send(); });
+
+function build() {
+  const route = document.getElementById('page-pick').value;
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `<div class="col phone"><b>Phone</b></div><div class="col desk"><b>Desktop</b><div class="clip"></div></div>`;
+  const make = () => { const f = document.createElement('iframe'); f.name = 'board-custom'; f.src = 'redesign-frame.html#' + route; return f; };
+  stage.querySelector('.phone').appendChild(make());
+  stage.querySelector('.clip').appendChild(make());
+  fit();
+}
+function fit() {
+  const clip = document.querySelector('.desk .clip'); if (!clip) return;
+  const k = Math.min(1, clip.clientWidth / 1280);
+  clip.querySelector('iframe').style.transform = `scale(${k})`;
+  clip.style.height = (860 * k) + 'px';
+}
+document.getElementById('page-pick').addEventListener('change', build);
+window.addEventListener('resize', fit);
+build();
+send();
+</script>
+</body>
+</html>

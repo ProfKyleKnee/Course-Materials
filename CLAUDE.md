@@ -309,14 +309,19 @@ Type-dependent fields:
 |---|---|
 | `Worksheet` | `subtype: 'Standard' \| 'Blended'`, `worksheetFile`, `solutionsFile`, optional `hasSolutions: false` (suppresses the solutions link) |
 | `LectureGuideNotes` | `guideFile`, `notesFile` — either may be `null` to omit that link |
-| `LectureVideo` | `playlistUrl`, optional `inProgress: true` (see below), `videoCount` + `videoSeconds` (the playlist's number of videos and total runtime, shown as "7 videos · 57 min"; re-pulled from YouTube once a semester as part of the site review — see below) |
+| `LectureVideo` | `playlistUrl`, optional `inProgress: true` or `olderRecording: true` (see below), `videoCount` + `videoSeconds` (the playlist's number of videos and total runtime, shown as "7 videos · 57 min"; re-pulled from YouTube once a semester as part of the site review — see below) |
 | `Applet` | `launchUrl`, `curve` (an SVG path `d` string used for the card's mini-graph and the dot's `offset-path`) |
 
 An optional `inProgress: true` field on a `LectureVideo` item means the section has been recorded
 but the playlist isn't linked yet (as opposed to a course in `coursesInDevelopment`, which has no
 materials of any kind). It renders an amber "In Progress" pill on the item's card and list row, and
-the item gets no Watch button. Currently only used on Calculus III (29 of its 40 `LectureVideo`
+the item gets no Watch button. Currently only used on Calculus III (18 of its 40 `LectureVideo`
 items), which has filmed far fewer sections than Calculus I/II.
+
+An optional `olderRecording: true` field marks a linked playlist recorded years before the current
+Guide & Notes (Calc III's 1.7, 4.7 and 5.1–5.8, linked on the `page-redesign` branch). Its section
+card gets an italic amber note ("Older recording: may not match the current Guide & Notes",
+`.sp-note-older`) and its type-page row adds "older recording" after the runtime.
 
 **Semester refresh of `videoCount`/`videoSeconds`.** Once a semester, re-pull both numbers for every
 `LectureVideo` item with a real `playlistUrl`. The way that worked: open any `youtube.com` playlist
@@ -366,7 +371,7 @@ Calculus I/II/III's `items[]` entries are hand-written, real data — not genera
 |---|---|---|---|---|---|
 | Calculus I | 38 | 62 | 36 | 1 | 137 |
 | Calculus II | 40 | 62 | 36 | 3 | 141 |
-| Calculus III | 45 | 45 | 40 (11 real, 29 `inProgress`) | 1 | 131 |
+| Calculus III | 45 | 45 | 40 (22 real, 11 of them `olderRecording`; 18 `inProgress`) | 1 | 131 |
 
 Calc I's chapters (2-5) don't align with its pedagogical unit numbers (1-4), since Chapter 1 has no
 unit of its own (just the "Graphs To Know" resource item) and Unit 1 starts at Chapter 2.
