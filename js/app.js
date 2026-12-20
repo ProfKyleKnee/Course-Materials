@@ -1056,41 +1056,202 @@
     </div>`;
   }
 
-  // ---------- v16: top-level course carousels (Applets / Lecture Videos overview pages) ----------
+  // ---------- v25: top-level type pages (Worksheets / Lecture Guides / Lecture Videos / Applets),
+  // page-redesign branch. Only live courses get a block; courses still in development share one
+  // "Coming later" line at the bottom.
+  //   - Worksheets, Guides, Videos: one accordion per course (one open at a time). Opening a course
+  //     shows its units as closed rows; opening a unit (one at a time) lists its items as the same
+  //     light rows the course's own type page uses. Worksheets get a Standard / Advanced switch that
+  //     hides rows by CSS (no re-render, so nothing snaps shut).
+  //   - Applets: a gallery block per course with an All / Calc I / II / III switch above it. On a
+  //     phone the page opens on a short "Choose a course" picker instead, with "See all" at the top.
+  // Which course and unit are open, the track, and the applet course live on state (matCourse,
+  // matUnit, matTrack, apCourse) and are written back with replaceState, so coming back from a
+  // section page or an applet finds the page as it was left. ----------
+  function liveCoursesFor(list) { return courseOrder.filter(c => !isInDevelopment(c) && list.some(i => i.course === c)); }
+  function courseGlyphHTML(c, scale = 1) {
+    const s = courseSymbol[c] || { text: '', size: '18px' };
+    return `<div class="cc-glyph">${s.text ? `<span style="font-size:${(parseFloat(s.size) * scale).toFixed(1)}px;">${s.text}</span>` : ''}</div>`;
+  }
+  // Each symbol is drawn at 62% of its badge size so it fits the line's 30px box ("sin(θ)" overflows
+  // at full size).
+  function comingLaterHTML() {
+    const later = courseOrder.filter(isInDevelopment);
+    if (!later.length) return '';
+    return `<div class="mat-dev"><span class="mat-dev-t">Coming later</span>${later.map(c => `<span class="mat-dev-c">${courseGlyphHTML(c, 0.62)}${c}</span>`).join('')}</div>`;
+  }
+  const matNouns = { Worksheet: ['worksheet', 'worksheets'], LectureGuideNotes: ['guide & notes', 'guides & notes'], LectureVideo: ['playlist', 'playlists'], Applet: ['applet', 'applets'] };
+  function matCount(typeVal, k) { return `${k} ${matNouns[typeVal][k === 1 ? 0 : 1]}`; }
+  function fmtRuntime(sec) {
+    const m = Math.round(sec / 60), h = Math.floor(m / 60);
+    return h ? `${h} hr ${m % 60} min` : `${m} min`;
+  }
+
   function coursePreviewsHTML(typeVal) {
     const all = items.filter(i => i.type === typeVal);
-    const coursesPresent = courseOrder.filter(c => all.some(a => a.course === c));
-    const cardFn = typeVal === 'Applet' ? appletCardHTML : cardHTML;
-    return `<div class="course-carousel-list">${coursesPresent.map(c => {
-      const inCourse = all.filter(a => a.course === c).sort(sectionCompare);
-      const sym = courseSymbol[c] || { text: '', size: '18px' };
-      const glyphHTML = `<div class="cc-glyph">${sym.text ? `<span style="font-size:${sym.size};">${sym.text}</span>` : ''}</div>`;
-      if (!inCourse.length) {
-        return `<div class="carousel-block" id="grp-${slug(c)}"><div class="course-section">
-          <div class="carousel-header">
-            <div class="carousel-title-group">
-              ${glyphHTML}
-              <div class="carousel-title-row"><span class="carousel-title" style="cursor:default;color:var(--muted);">${c}</span><span class="carousel-count">No ${typeLabel[typeVal].toLowerCase()} yet</span></div>
-            </div>
-          </div>
-          <div class="course-panel"><div class="empty-group-state">No ${typeLabel[typeVal].toLowerCase()} for this course yet.</div></div>
-        </div></div>`;
+    const live = liveCoursesFor(all);
+    if (typeVal === 'Applet') return appletsPageHTML(all, live);
+    const track = state.matTrack === 'Blended' ? 'Blended' : 'Standard';
+    const hasAdvanced = typeVal === 'Worksheet' && live.some(c => worksheetSubtypeSplitCourses.includes(c));
+
+    const blocks = live.map(c => {
+      const mine = all.filter(i => i.course === c);
+      const split = typeVal === 'Worksheet' && worksheetSubtypeSplitCourses.includes(c);
+      let sub = matCount(typeVal, mine.length);
+      if (split) {
+        const adv = mine.filter(i => i.subtype === 'Blended').length;
+        sub += ` · ${mine.length - adv} Standard · ${adv} Advanced`;
       }
-      const gridClass = typeVal === 'Applet' ? 'applet-grid' : 'grid';
-      const countLabel = inCourse.length === 1 ? `1 ${typeLabel[typeVal].toLowerCase().replace(/s$/, '')}` : `${inCourse.length} ${typeLabel[typeVal].toLowerCase()}`;
-      return `
-        <div class="carousel-block" id="grp-${slug(c)}"><div class="course-section">
-          <div class="carousel-header">
-            <div class="carousel-title-group">
-              ${glyphHTML}
-              <div class="carousel-title-row"><span class="carousel-title" onclick="openTier3('type','${c}','${typeVal}')">${c}</span><span class="carousel-count">${countLabel}</span></div>
-            </div>
-            <div class="carousel-seeall" onclick="openTier3('type','${c}','${typeVal}')">See all (${inCourse.length}) →</div>
-          </div>
-          <div class="course-panel"><div class="${gridClass} preview-row">${inCourse.map(a => cardFn(a)).join('')}</div></div>
-        </div></div>`;
-    }).join('')}</div>`;
+      if (typeVal === 'LectureVideo') {
+        const ready = mine.filter(i => !i.inProgress);
+        sub = `${matCount(typeVal, ready.length)} · ${fmtRuntime(ready.reduce((s, i) => s + (i.videoSeconds || 0), 0))}`
+          + (ready.length < mine.length ? ` · ${mine.length - ready.length} being recorded` : '');
+      }
+      // A unit's count follows the track: both counts are written, CSS shows the current one. A unit
+      // with nothing on a track (Calc I's Extras is Advanced only) drops out under that track.
+      const countHTML = list => {
+        if (typeVal === 'LectureVideo') {
+          const wait = list.filter(i => i.inProgress).length;
+          return `<span class="mu-n">${matCount(typeVal, list.length - wait)}${wait ? ` · ${wait} coming` : ''}</span>`;
+        }
+        if (!split) return `<span class="mu-n">${matCount(typeVal, list.length)}</span>`;
+        const s = list.filter(i => i.subtype !== 'Blended').length, a = list.length - s;
+        return `<span class="mu-n" data-for="Standard">${matCount(typeVal, s)}</span><span class="mu-n" data-for="Blended">${matCount(typeVal, a)}</span>`;
+      };
+      const emptyFor = list => !split ? '' : ['Standard', 'Blended'].filter(t => !list.some(i => (i.subtype === 'Blended' ? 'Blended' : 'Standard') === t)).join(' ');
+      const row = i => typeRowHTML(i, false).replace('<div class="lrow">', `<div class="lrow" data-sub="${split ? (i.subtype || 'Standard') : ''}">`);
+      const unitHTML = (key, color, label, title, list) => {
+        const open = state.matCourse === c && state.matUnit === key;
+        return `<div class="mat-unit${open ? ' open' : ''}" data-unit="${key}" data-empty="${emptyFor(list)}" style="--uc:${color};">
+          <button type="button" class="mat-unit-btn" aria-expanded="${open}" onclick="toggleMatUnit(this)"><span class="mu-text"><b>${label}</b><span class="mu-title">${title}</span></span>${countHTML(list)}<span class="mat-chev">${chevronRightSVG}</span></button>
+          <div class="acc-body"><div class="acc-inner"><div class="lrow-list">${list.map(row).join('')}</div></div></div>
+        </div>`;
+      };
+      const colorMap = unitColorMap(courseUnitKeys(c));
+      const units = [...new Set(mine.filter(i => !i.resource).map(unitOf))].sort((a, b) => Number(a) - Number(b));
+      const unitBlocks = units.map(u => unitHTML(String(u), colorMap[u], `Unit ${unitLabel(c, u)}`, unitTitle(c, u), mine.filter(i => !i.resource && unitOf(i) === u).sort(sectionCompare)));
+      const res = mine.filter(i => i.resource).sort(sectionCompare);
+      if (res.length) unitBlocks.push(unitHTML('resources', 'var(--border)', 'Extras', 'Resources', res));
+      // A course with no Advanced worksheets (Calc III) says so under the Advanced track.
+      const noAdv = hasAdvanced && !split ? `<div class="mat-none">${c} has Standard worksheets only.</div>` : '';
+      const open = state.matCourse === c;
+      return `<div class="mat-acc${open ? ' open' : ''}" id="grp-${slug(c)}" data-course="${c}">
+        <button type="button" class="mat-acc-btn" aria-expanded="${open}" onclick="toggleMatCourse(this)">${courseGlyphHTML(c)}<span class="mat-text"><span class="mat-name">${c}</span><span class="mat-sub">${sub}</span></span><span class="mat-chev">${chevronRightSVG}</span></button>
+        <div class="acc-body"><div class="acc-inner"><div class="mat-units${split ? ' mat-split' : ''}">${unitBlocks.join('')}${noAdv}</div></div></div>
+      </div>`;
+    }).join('');
+
+    const toggles = [
+      hasAdvanced ? segHTML(['Standard', 'Advanced'], track === 'Blended' ? 1 : 0, 'setMaterialsTrack', 'seg-sm') : '',
+      typeVal !== 'LectureVideo' ? fileFormatToggleHTML() : '',
+    ].filter(Boolean).join('');
+    return `${toggles ? `<div class="mat-controls">${toggles}</div>` : ''}<div class="mat-list" data-track="${track}">${blocks}${comingLaterHTML()}</div>`;
   }
+
+  function appletsPageHTML(all, live) {
+    const finished = list => list.filter(isFinishedApplet).length;
+    const subFor = list => matCount('Applet', finished(list)) + (finished(list) < list.length ? ` · ${list.length - finished(list)} coming` : '');
+    // A cross-listed applet counts once in the total, the same rule as the page header.
+    const total = new Set(all.filter(isFinishedApplet).map(i => i.launchUrl)).size;
+    const picked = state.apCourse === undefined || state.apCourse === null ? null : Number(state.apCourse);
+    const picker = `<div class="ap-picker">
+      <div class="ap-picker-top"><span class="ap-picker-t">Choose a course</span><button type="button" class="ap-all" onclick="pickAppletCourse(0, true)">See all ${total}<span class="mat-chev">${chevronRightSVG}</span></button></div>
+      ${live.map((c, k) => `<button type="button" class="ap-pick" onclick="pickAppletCourse(${k + 1}, true)">${courseGlyphHTML(c)}<span class="mat-text"><span class="mat-name">${c}</span><span class="mat-sub">${subFor(all.filter(i => i.course === c))}</span></span><span class="mat-chev">${chevronRightSVG}</span></button>`).join('')}
+    </div>`;
+    const filter = `<div class="mat-controls ap-filter">${segHTML(['All', ...live.map(c => c.replace('Calculus', 'Calc'))], picked || 0, 'pickAppletCourse', 'seg-sm seg-4')}</div>`;
+    const blocks = live.map((c, k) => {
+      const mine = all.filter(i => i.course === c).sort(sectionCompare);
+      return `<div class="mat-acc ap-block" id="grp-${slug(c)}" data-ci="${k + 1}"${picked && picked !== k + 1 ? ' hidden' : ''}>
+        <div class="mat-head-static">${courseGlyphHTML(c)}<span class="mat-text"><span class="mat-name">${c}</span><span class="mat-sub">${subFor(mine)}</span></span></div>
+        <div class="mat-applets"><div class="applet-grid">${mine.map(a => appletCardHTML(a)).join('')}</div></div>
+      </div>`;
+    }).join('');
+    return `<div class="ap-page${picked === null ? ' ap-unpicked' : ''}">${picker}${filter}<div class="mat-list">${blocks}${comingLaterHTML()}</div></div>`;
+  }
+
+  function persistMaterialsState() {
+    try { history.replaceState(state, '', '#' + statePath(state)); } catch (e) { /* ignore in restricted contexts */ }
+  }
+  // Opening a course closes any other (and forgets which unit was open in it).
+  function toggleMatCourse(btn) {
+    const acc = btn.closest('.mat-acc');
+    const opening = !acc.classList.contains('open');
+    document.querySelectorAll('#page .mat-acc.open').forEach(a => setAccOpen(a, a.querySelector('.mat-acc-btn'), false));
+    document.querySelectorAll('#page .mat-unit.open').forEach(u => setAccOpen(u, u.querySelector('.mat-unit-btn'), false));
+    if (opening) {
+      setAccOpen(acc, btn, true);
+      if (acc.getBoundingClientRect().top < 0) acc.scrollIntoView({ block: 'start' });
+    }
+    state.matCourse = opening ? acc.dataset.course : null;
+    state.matUnit = null;
+    persistMaterialsState();
+  }
+  function toggleMatUnit(btn) {
+    const unit = btn.closest('.mat-unit');
+    const opening = !unit.classList.contains('open');
+    unit.parentElement.querySelectorAll('.mat-unit.open').forEach(u => setAccOpen(u, u.querySelector('.mat-unit-btn'), false));
+    if (opening) {
+      setAccOpen(unit, btn, true);
+      if (btn.getBoundingClientRect().top < 0) unit.scrollIntoView({ block: 'start' });
+    }
+    state.matUnit = opening ? unit.dataset.unit : null;
+    persistMaterialsState();
+  }
+  // Called by the sliding toggle (see pickSeg). Hides rows by CSS, so open units stay open.
+  function setMaterialsTrack(k) {
+    state.matTrack = k ? 'Blended' : 'Standard';
+    const list = document.querySelector('#page .mat-list');
+    if (list) list.dataset.track = state.matTrack;
+    persistMaterialsState();
+  }
+  // k: 0 = all courses, N = the Nth live course. From the phone picker, the switch's thumb is
+  // moved to match by hand (pickSeg only does that when the switch itself is tapped).
+  function pickAppletCourse(k, fromPicker) {
+    state.apCourse = k;
+    const pageEl = document.querySelector('#page .ap-page');
+    if (pageEl) pageEl.classList.remove('ap-unpicked');
+    document.querySelectorAll('#page .ap-block').forEach(b => { b.hidden = k !== 0 && b.dataset.ci !== String(k); });
+    if (fromPicker) {
+      const seg = document.querySelector('#page .ap-filter .seg');
+      if (seg) { seg.dataset.i = k; seg.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === k))); }
+      window.scrollTo(0, 0);
+    }
+    persistMaterialsState();
+  }
+
+  // ---------- v25: section pages hold one height across a course ----------
+  // Renders every section page of the course off screen at the current width, keeps the tallest
+  // (header card + boards), and gives the current page's boards enough min-height to match, so the
+  // footer and the phone's prev/next bar don't jump as students click through sections. Cached per
+  // course and width; recomputed on resize.
+  const tallestSection = {};
+  function holdSectionHeight() {
+    if (state.level !== 'section') return;
+    const page = document.getElementById('page');
+    const body = page.querySelector('.sp-body'), head = page.querySelector('.sp-head');
+    if (!body || !head) return;
+    body.style.minHeight = '';
+    const width = page.clientWidth;
+    const cacheKey = state.course + '|' + width;
+    if (!(cacheKey in tallestSection)) {
+      const probe = document.createElement('div');
+      probe.style.cssText = `position:absolute; left:-10000px; top:0; visibility:hidden; width:${width}px;`;
+      page.appendChild(probe);
+      let tallest = 0;
+      sectionModel(state.course).pages.forEach(p => {
+        if (p.unit === 'resources') return;
+        probe.innerHTML = sectionPageHTML(state.course, p.key);
+        const h = probe.querySelector('.sp-head'), b = probe.querySelector('.sp-body');
+        if (h && b) tallest = Math.max(tallest, b.getBoundingClientRect().bottom - h.getBoundingClientRect().top);
+      });
+      probe.remove();
+      tallestSection[cacheKey] = tallest;
+    }
+    const gap = body.getBoundingClientRect().top - head.getBoundingClientRect().top;
+    body.style.minHeight = Math.max(0, tallestSection[cacheKey] - gap) + 'px';
+  }
+  let holdTimer;
+  window.addEventListener('resize', () => { clearTimeout(holdTimer); holdTimer = setTimeout(holdSectionHeight, 150); });
 
   // ---------- v16/v18/v23: tier 3 — a course's page for one material type. One collapsible section
   // per unit (closed to start), then Resources last; applets are a flat grid instead. v23: rows
@@ -1203,7 +1364,7 @@
     sidebar.style.marginTop = Math.max(0, delta) + 'px';
   }
   function realignSidebar() {
-    if (state.level === 'typeBrowse') alignSidebarTo('.course-carousel-list');
+    if (state.level === 'typeBrowse') alignSidebarTo('.mat-list');
     else if (state.level === 'tier3') alignSidebarTo('.unit-section-list');
     else if (state.level === 'tier2' && state.entry === 'course') alignSidebarTo(state.view === 'type' ? '.tile-grid' : '.acc-list');
     else if (state.level === 'section') alignSidebarTo('.sp-head');
@@ -1230,7 +1391,9 @@
     else { shell.classList.add('no-sidebar'); }
 
     if (state.level === 'courseMaterials') {
-      const coursesPresent = courseOrder.filter(c => items.some(i => i.course === c));
+      // v25: only live courses get a card; the ones in development share one Coming later line
+      // below the cards (in place of locked cards with caution tape).
+      const coursesPresent = courseOrder.filter(c => !isInDevelopment(c) && items.some(i => i.course === c));
       const body = coursesPresent.map(c => {
         const info = courseInfo[c] || {};
         const sym = courseSymbol[c] || { text: '', size: '20px' };
@@ -1274,6 +1437,7 @@
       }));
       page.innerHTML = `
         <div class="course-directory-grid">${body}</div>
+        <div class="cd-later">${comingLaterHTML()}</div>
       `;
       return;
     }
@@ -1288,7 +1452,10 @@
       // Applets count finished ones only, once each, the same rule as the homepage's count
       // (js/home.js): no Under Construction placeholders, and a cross-listed applet (the Riemann
       // Sum Explorer) counts once. The course chip then counts courses with a finished applet.
-      const counted = t === 'Applet' ? all.filter((i, k) => isFinishedApplet(i) && all.findIndex(j => j.launchUrl === i.launchUrl) === k) : all;
+      // v25: every type counts live courses only (courses in development show on the Coming later
+      // line, not in the numbers).
+      const liveAll = all.filter(i => !isInDevelopment(i.course));
+      const counted = t === 'Applet' ? liveAll.filter((i, k) => isFinishedApplet(i) && liveAll.findIndex(j => j.launchUrl === i.launchUrl) === k) : liveAll;
       const courseCount = courseOrder.filter(c => counted.some(a => a.course === c)).length;
       const chips = [`${counted.length} ${unitLabel}${counted.length === 1 ? '' : 's'}`, `${courseCount} course${courseCount === 1 ? '' : 's'}`];
       setPageHeader(titleBlockHTML(t, pageTitle, null, chips));
@@ -1361,6 +1528,7 @@
         ${crumbHTML()}
         ${sectionPageHTML(state.course, state.key)}
       `;
+      holdSectionHeight();
       realignSidebar();
       // Arriving from an old item link (or a search result / resource row) highlights that item's card.
       const hl = state.highlight && document.getElementById('card-' + state.highlight);

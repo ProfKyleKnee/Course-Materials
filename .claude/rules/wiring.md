@@ -83,30 +83,41 @@ On every page that shows `#sidebar-card`, `realignSidebar()` (`js/app.js`) calls
 push the sidebar's resting position down with an inline `marginTop`, so its top edge lines up with the
 **first real content block** in the main column rather than the small toggles/controls above it
 (changed on the `Layout-Updates` branch, after the old `.jump-row` anchor made it sit visibly too high):
-`.course-carousel-list` on `typeBrowse`, `.unit-section-list` on `tier3`, `.acc-list` (topic view) or
+`.mat-list` on `typeBrowse`, `.unit-section-list` on `tier3`, `.acc-list` (topic view) or
 `.tile-grid` (type view) on the course landing page, and `.sp-head` on a section page. It measures via
 `getBoundingClientRect()` deltas rather than `offsetTop`, since neither `#page` nor `.page-shell` is a
 positioned ancestor. It runs after each render branch sets `page.innerHTML` and again on `window
 resize`; at the `.page-shell` 900px breakpoint the sidebar drops below the main column and the margin
 is cleared.
 
-## Course-preview blocks (`typeBrowse` pages)
-There are no carousels anywhere on the site anymore (removed on the `Navigation-Redesign` branch,
-along with `scrollCarousel()`/`arrowBtnHTML()` and the `.carousel-track`/`.carousel-arrow` CSS).
-`coursePreviewsHTML()` (`js/app.js`, formerly `courseCarouselsHTML()`) drives the per-course sections
-on the top-level Applets / Lecture Videos / Worksheets / Guides pages: the header below, then a
-one-row preview of tiles (`.preview-row` — a normal auto-fill grid whose extra rows are sized 0 and
-clipped by `overflow: hidden`, see its CSS comment for why there's no bottom padding) with a "See all
-(N) →" link into the course's `tier3` page. The "carousel" class names (`.carousel-block`,
-`.carousel-header`, `.carousel-title`, `.cc-glyph`) survive on those blocks; only the scrolling is gone.
-Each course section's
-header is now a `courseSymbol` glyph in a `.cc-glyph` badge (44×44px — the same glyphs the course-
-directory-card badge uses, reused here deliberately instead of introducing per-course color, since
-color already means something specific via `--unit-color` on a course's own `tier3` page) next to the
-course name and an inline item count (`"N applets"` / `"N worksheets"` etc., singularized for count
-1). The whole per-course block list is wrapped in a `.course-carousel-list` container specifically so
-a hairline divider (`.course-carousel-list > .carousel-block + .carousel-block`) can separate course
-sections from each other.
+## Top-level type pages (`typeBrowse`)
+Rebuilt on the `page-redesign` branch (replacing the one-row tile previews and their "See all (N) →"
+links; the `.carousel-*`/`.preview-row` CSS is gone). `coursePreviewsHTML()` (`js/app.js`) drives the
+top-level Worksheets / Lecture Guides / Lecture Videos / Applets pages, and only **live** courses get a
+block; courses in `coursesInDevelopment` share one dashed "Coming later" line at the bottom
+(`comingLaterHTML()`, symbols drawn at 62% of their badge size so "sin(θ)" fits the 30px box). The
+header chips count live courses only (and, for Applets, finished applets only — see below).
+- **Worksheets, Guides, Videos**: one `.mat-acc` accordion per course (course symbol in a `.cc-glyph`
+  badge, name, counts: Standard/Advanced split for worksheets, ready playlists + runtime + "N being
+  recorded" for videos). One course open at a time. Inside, each unit is a closed `.mat-unit` row with
+  a unit-colored edge and its own count; one unit open at a time, listing the same `typeRowHTML()` rows
+  the course's `tier3` page uses. Both levels animate with the course page's `.acc-body`/`.acc-inner`
+  grid trick. Showing every unit at once was tried in a mockup and rejected as overwhelming.
+- **Standard / Advanced** (worksheets): `data-track` on `.mat-list` hides the other track's rows and
+  counts by CSS (no re-render, so open units stay open). A unit with nothing on a track drops out
+  (`data-empty`, e.g. Calc I's Extras is Advanced only); a course with no Advanced worksheets
+  (Calc III) shows a "Standard worksheets only" note under Advanced.
+- **Applets** (`appletsPageHTML()`): a gallery block per course with every tile showing, plus an
+  All / Calc I / II / III switch (`.seg-4`, a four-way sliding toggle). On a phone (≤640px) the page
+  first shows a "Choose a course" picker with "See all N" at the top (`.ap-unpicked`); there's no
+  picker on desktop. Course counts read "3 applets · 1 coming" when some are Under Construction.
+- **State**: which course and unit are open (`state.matCourse`/`matUnit`), the track (`matTrack`) and
+  the applet course (`apCourse`) are written back with `history.replaceState`, so returning from a
+  section page or an applet restores the page as it was left.
+- **Finished applets**: `isFinishedApplet()` (`js/app.js`) — not `underConstruction` and a real
+  `launchUrl`. The Applets header and the course directory cards count only these, and a
+  cross-listed applet (the Riemann Sum Explorer) counts once in a total — the same rule as the
+  homepage's `FINISHED_APPLETS` in `js/home.js`.
 
 ## Course landing page, section pages, and type pages
 Rebuilt on the `Layout-Updates` branch (replacing the `Navigation-Redesign` branch's unit pages and
@@ -133,12 +144,18 @@ couple of clicks.
   are real pages with no number shown. Course-wide `resource: true` items share one `resources` page.
 - **Section page** (`state.level === 'section'`, `sectionPageHTML()`): header card (unit color, number,
   title, prev/next, the page's one PDF/Word toggle), then Learn (guides, videos, applets) and Practice
-  (worksheets, plus a Skills Check's practice set) as two neutral white panels, each with a grey
-  header bar and its items as hairline-split rows (a blue/green tinted version was tried and rejected),
-  side by side at a fixed half each at ≥1100px
-  and stacked below that. Each item is a full-width row inside its panel, and rows only ever stack, so
-  an applet or a third worksheet makes a panel taller without moving any other card (an earlier
-  card-grid version, with columns sized by card count, reflowed as items were added). Rows carry no title repeating the section's name: a large `typeIconSVG`
+  (worksheets, plus a Skills Check's practice set) as two lavender boards (`#F3F4FC`, 1.5px `#8F99D8`
+  outline, blue text label — picked on the `page-redesign` branch in `mockups/panel-styles.html`;
+  a grey slate board and a solid blue label band were both rejected as too heavy), each holding its
+  items as separate white cards with a hairline outline, side by side at a fixed half each at ≥1100px
+  and stacked below that. Cards only ever stack, so an applet or a third worksheet makes a board
+  taller without moving any other card (an earlier card-grid version, with columns sized by card
+  count, reflowed as items were added). Each card's icon, label and buttons line up along its top;
+  from 641px up the buttons stack in a 128px column on the right, and on phones they sit in a
+  full-width row under the label. `holdSectionHeight()` renders every section page of the course off
+  screen at the current width and gives the current page's boards the tallest page's height
+  (`min-height` on `.sp-body`, cached per course and width, redone on resize), so the footer and the
+  phone's prev/next bar stay put while clicking through sections. Cards carry no title repeating the section's name: a large `typeIconSVG`
   icon, a label (`cardLabelOf()`: "Guide & Notes", "Videos", or for worksheets `practiceKind()`'s
   Standard / Summary / Review / Advanced — Summary is a Standard worksheet spanning more than a section that
   also has its own; Review is an item marked `review: true` in `js/data.js`, whose `reviewNote`
@@ -204,8 +221,11 @@ the Polar Graphing & Integration applet (`sections: ['5.2', '5.3.2']`, but displ
 
 ## In-development course lock
 `js/app.js` defines `isInDevelopment(course)`, `devTapeHTML(course)`, and `devPillHTML(course)`,
-all driven by `coursesInDevelopment` in `js/data.js`. Three render sites call all three:
-the `courseMaterials` course-directory-card, the `tier2` course-landing header, and `titleBlockHTML()`
+all driven by `coursesInDevelopment` in `js/data.js`. Since the `page-redesign` branch the
+`courseMaterials` page no longer shows in-development courses as locked cards — only live courses
+get a card, with the shared "Coming later" line (`comingLaterHTML()`) under them — so the locked-card
+code below is now only reachable if a course is linked to directly. The render sites that call all
+three: the `courseMaterials` course-directory-card, the `tier2` course-landing header, and `titleBlockHTML()`
 (used by the `tier3` course+type header — not the top-level `typeBrowse` header, which has no
 specific course and so no badge to flag). Each site wraps its course-symbol badge (`.cd-symbol-badge`
 or `.title-icon-badge`) with an added `.badge-dev-wrap` class and injects `devTapeHTML()`'s
