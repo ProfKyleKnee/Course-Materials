@@ -5,6 +5,10 @@
   * { box-sizing: border-box; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: var(--bg); color: var(--text); }
   a { text-decoration: none; color: inherit; }
+  /* Hide the blinking text cursor that browsers with caret browsing on (F7 in Chrome/Edge) draw
+     wherever you click on plain text. Text fields put it back, so the search bar still shows it. */
+  body { caret-color: transparent; }
+  input, textarea { caret-color: auto; }
 
   .c-topline { background: #2E3A8C; color: #D6DBF7; font-size: 12.5px; padding: 6px 32px; text-align: center; }
 
