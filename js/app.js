@@ -27,7 +27,7 @@
     "Calculus I": { blurb: "Limits, derivatives, related rates, optimization, and an introduction to integrals, with an emphasis on graphical and real-world interpretation." },
     "Calculus II": { blurb: "Integration techniques and their applications, sequences and series, power series, and parametric and polar curves." },
     "Calculus III": { blurb: "Multivariable calculus: vectors and 3D space, vector-valued functions, partial derivatives, multiple integrals, and vector calculus." },
-    "Precalculus": { blurb: "Functions, polynomials, exponential and logarithmic functions, and trigonometry: the algebra and trig needed before starting calculus." },
+    "Precalculus": { blurb: "Equations and inequalities, polynomial and rational functions, trigonometry and identities, vectors, polar coordinates, complex numbers, and sequences and series: the algebra and trig needed before starting calculus." },
     "Statistics": { blurb: "Introductory statistics: descriptive statistics, probability and distributions, confidence intervals, and hypothesis testing." },
     "Linear Algebra": { blurb: "Matrix operations, vector spaces, linear transformations, and eigenvalues and eigenvectors, with an eye toward applications." },
     "Discrete": { blurb: "Logic and proof techniques, set theory, combinatorics, and graph theory: the discrete structures used throughout computer science and mathematics." },
@@ -186,6 +186,7 @@
   // '4'). Every title is the chapter folder name under Course Materials/<Course>/Notes/ — keep the
   // two in sync when a folder is renamed. ----------
   const unitTitles = {
+    'Precalculus': { '1': 'Equations & Inequalities', '2': 'Polynomial & Rational Functions', '3': 'Trigonometric Functions', '4': 'Trigonometry & Triangles', '5': 'Trigonometric Identities & Equations', '6': 'Vectors, Polar Coordinates, & Complex Numbers', '7': 'Sequences & Series' },
     'Calculus I': { '2': 'Limits', '3': 'Derivatives', '4': 'Applications of Derivatives', '5': 'Integration' },
     'Calculus II': { '1': 'Applications of Integrals', '2': 'Integration Techniques', '3': 'Infinite Series', '4': 'Power Series; Polar & Parametric Curves & Conics' },
     'Calculus III': { '1': 'Three-Dimensional Space; Vectors', '2': 'Vector-Valued Functions', '3': 'Partial Derivatives', '4': 'Multiple Integrals', '5': 'Topics In Vector Calculus' },
@@ -624,6 +625,7 @@
   // course page. The group's name comes from here, keyed by the parent section number. The section
   // numbers themselves are never renamed, since the YouTube videos use them.
   const groupTitles = {
+    'Precalculus': { '1.2': 'Polynomial, Rational & Radical Equations', '1.3': 'Polynomial, Rational & Absolute Value Inequalities', '2.2': 'Rational Functions', '5.3': 'Sum & Difference Identities', '5.4': 'Double & Half Angle Identities', '5.6': 'Trigonometric Equations', '6.2': 'Polar Coordinates & Polar Functions', '6.4': 'Products, Quotients, Powers & Roots of Complex Numbers' },
     'Calculus I': { '2.3': 'Computing Limits', '2.4': 'Continuity', '3.3': 'Basic Rules of Differentiation', '5.2': 'The Definite Integral', '5.3': 'The Fundamental Theorem of Calculus', '5.5': 'Integration by Substitution' },
     'Calculus II': { '3.1': 'Sequences', '3.4': 'Integral Test & p-Series Test', '5.3': 'Calculus with Polar Curves', '5.4': 'Conic Sections' },
     'Calculus III': { '4.6': 'Triple Integrals in Cylindrical & Spherical Coordinates', '5.2': 'Line Integrals' },
