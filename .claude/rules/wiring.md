@@ -119,6 +119,27 @@ header chips count live courses only (and, for Applets, finished applets only �
   cross-listed applet (the Riemann Sum Explorer) counts once in a total — the same rule as the
   homepage's `FINISHED_APPLETS` in `js/home.js`.
 
+## Courses that share files
+Added on the `statistics-materials` branch. Elementary Statistics (MTH 165) and Business Statistics
+(MTH 225) are two separate courses in `courseOrder` (each gets its own Blackboard-linkable course page,
+and only its own sections), but they teach the same material from one folder,
+`Course Materials/Statistics/`. Every file both use is listed **twice** in `items[]`, once per course
+(ids `…-es-…` and `…-bs-…`), pointing at the **same** path, the same pattern as cross-listing an applet
+(below). The same goes for videos: both courses' `LectureVideo` rows point at the same playlist.
+Business Statistics alone lists the files in each chapter's `Business Stats Only/` folder.
+- **Why not one course with a toggle:** the Standard/Advanced switch only swaps worksheets on an
+  otherwise identical page. Business Statistics has extra sections (2.3.3, 3.5, 4.3, 5.1, 5.3, 9.4,
+  10.3), so its course outline is different, not just its worksheets.
+- **Why one shared file instead of an MTH 165 copy and an MTH 225 copy:** two copies would drift the
+  first time one got fixed. Shared documents are headed "MTH 165/225" instead.
+- **Counting:** a site-wide total must count a shared file or playlist once. `itemFileKey()` (`js/app.js`)
+  returns the item's `launchUrl`/`playlistUrl`/`worksheetFile`/`guideFile`/`notesFile` (falling back to
+  its `id` for `'#'` placeholders), and the top-level type page headers count distinct keys. `js/home.js`'s
+  hero counts use a copy of the same rule. A course's own card and pages still count all its items.
+- **Keeping it in sync:** both courses' `unitTitles` and `groupTitles` entries are identical copies. A
+  new shared file needs a row under each course. A new MTH 225-only file goes in `Business Stats Only/`
+  and gets a Business Statistics row only.
+
 ## Course landing page, section pages, and type pages
 Rebuilt on the `Layout-Updates` branch (replacing the `Navigation-Redesign` branch's unit pages and
 the old per-item detail page), so a single Blackboard link to a course page reaches any file in a
@@ -256,9 +277,11 @@ photo, and `about.html` uses it again for its own photo. All references are docu
 2. **Bio paragraph.** Written out in full three times now: `index.html`'s About card uses a short
    one-sentence teaser instead, but the full paragraph appears in `about.html`'s `.detail-desc` and
    as `const bioText` in `js/app.js` (declared, still unreferenced by any code).
-3. **Course list.** `about.html`'s `.about-courses` pill row hand-types the same seven course names
+3. **Course list.** `about.html`'s `.about-courses` pill row hand-types the same eight course names
    as `courseOrder` in `js/data.js` — intentionally not data-driven, so it's a second place that
-   would need updating if a course were renamed. Renaming a course is a multi-file change: every
+   would need updating if a course were renamed. Live courses are links to
+   `browse.html#/course-materials/<name without spaces>`; courses still in `coursesInDevelopment` stay
+   plain pills, so a course going live means turning its pill into a link. Renaming a course is a multi-file change: every
    `items[].course` value in `js/data.js` must match `courseOrder` exactly, any
    `coursesInDevelopment` entry for that course must be renamed too, and `js/app.js`'s `courseInfo`
    (blurb) and `courseSymbol` (the per-course glyph badge) objects are keyed by the

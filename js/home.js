@@ -49,7 +49,10 @@ function renderHeroStats() {
   };
   set('courses', courseOrder.filter(c => items.some(i => i.course === c) && !coursesInDevelopment.includes(c)).length);
   set('Applet', FINISHED_APPLETS.length);
-  ['Worksheet', 'LectureGuideNotes', 'LectureVideo'].forEach(t => set(t, items.filter(i => i.type === t).length));
+  // Elementary and Business Statistics share files and playlists, so count each one once
+  // (same rule as itemFileKey() in js/app.js).
+  const fileKey = i => { const k = i.playlistUrl || i.worksheetFile || i.guideFile || i.notesFile; return (k && k !== '#') ? k : i.id; };
+  ['Worksheet', 'LectureGuideNotes', 'LectureVideo'].forEach(t => set(t, new Set(items.filter(i => i.type === t).map(fileKey)).size));
 }
 renderHeroStats();
 

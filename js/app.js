@@ -28,7 +28,8 @@
     "Calculus II": { blurb: "Integration techniques and their applications, sequences and series, power series, and parametric and polar curves." },
     "Calculus III": { blurb: "Multivariable calculus: vectors and 3D space, vector-valued functions, partial derivatives, multiple integrals, and vector calculus." },
     "Precalculus": { blurb: "Equations and inequalities, polynomial and rational functions, trigonometry and identities, vectors, polar coordinates, complex numbers, and sequences and series: the algebra and trig needed before starting calculus." },
-    "Statistics": { blurb: "Introductory statistics: descriptive statistics, probability and distributions, confidence intervals, and hypothesis testing." },
+    "Elementary Statistics": { blurb: "Descriptive statistics, probability, discrete and normal distributions, sampling distributions, confidence intervals, hypothesis testing, and regression." },
+    "Business Statistics": { blurb: "Everything in Elementary Statistics plus Chebychev's Rule, Bayes' Rule, the geometric, Poisson, uniform, and exponential distributions, ANOVA, and tests for homogeneity." },
     "Linear Algebra": { blurb: "Matrix operations, vector spaces, linear transformations, and eigenvalues and eigenvectors, with an eye toward applications." },
     "Discrete": { blurb: "Logic and proof techniques, set theory, combinatorics, and graph theory: the discrete structures used throughout computer science and mathematics." },
   };
@@ -43,7 +44,8 @@
     "Calculus III": { text: "∭", size: "20px" },
     "Linear Algebra": { text: "λ", size: "24px" },
     "Discrete": { text: "∀", size: "22px" },
-    "Statistics": { text: "%", size: "24px" },
+    "Elementary Statistics": { text: "%", size: "24px" },
+    "Business Statistics": { text: "$", size: "24px" },
   };
 
   // ---------- coursesInDevelopment lives in js/data.js (shared with js/home.js's hero stat
@@ -186,6 +188,8 @@
   // '4'). Every title is the chapter folder name under Course Materials/<Course>/Notes/ — keep the
   // two in sync when a folder is renamed. ----------
   const unitTitles = {
+    'Elementary Statistics': { '1': 'Basics of Statistics', '2': 'Descriptive Statistics', '3': 'Probability', '4': 'Discrete Probability Distributions', '5': 'Continuous Probability Distributions', '6': 'Sampling Distributions', '7': 'Hypothesis Tests for Parameters', '8': 'Estimating the Value of a Parameter', '9': 'Tests for Multiple Samples', '10': 'Additional Inferential Procedures', '11': 'Regression' },
+    'Business Statistics': { '1': 'Basics of Statistics', '2': 'Descriptive Statistics', '3': 'Probability', '4': 'Discrete Probability Distributions', '5': 'Continuous Probability Distributions', '6': 'Sampling Distributions', '7': 'Hypothesis Tests for Parameters', '8': 'Estimating the Value of a Parameter', '9': 'Tests for Multiple Samples', '10': 'Additional Inferential Procedures', '11': 'Regression' },
     'Precalculus': { '1': 'Equations & Inequalities', '2': 'Polynomial & Rational Functions', '3': 'Trigonometric Functions', '4': 'Trigonometry & Triangles', '5': 'Trigonometric Identities & Equations', '6': 'Vectors, Polar Coordinates, & Complex Numbers', '7': 'Sequences & Series' },
     'Calculus I': { '2': 'Limits', '3': 'Derivatives', '4': 'Applications of Derivatives', '5': 'Integration' },
     'Calculus II': { '1': 'Applications of Integrals', '2': 'Integration Techniques', '3': 'Infinite Series', '4': 'Power Series; Polar & Parametric Curves & Conics' },
@@ -321,6 +325,12 @@
   }
   // A finished applet: not an Under Construction placeholder and has a real link to open.
   function isFinishedApplet(a) { return !a.underConstruction && !!a.launchUrl && a.launchUrl !== '#'; }
+  // The file or playlist an item points at, so an item listed under two courses counts once in a
+  // site-wide total. Placeholders with no real link fall back to their id. Mirrored in js/home.js.
+  function itemFileKey(i) {
+    const k = i.launchUrl || i.playlistUrl || i.worksheetFile || i.guideFile || i.notesFile;
+    return (k && k !== '#') ? k : i.id;
+  }
   function appletHref(a) {
     const back = appletBackInfo();
     if (!back) return a.launchUrl;
@@ -625,6 +635,8 @@
   // course page. The group's name comes from here, keyed by the parent section number. The section
   // numbers themselves are never renamed, since the YouTube videos use them.
   const groupTitles = {
+    'Elementary Statistics': { '2.3': 'Measures of Dispersion', '5.2': 'The Normal Distribution' },
+    'Business Statistics': { '2.3': 'Measures of Dispersion', '5.2': 'The Normal Distribution' },
     'Precalculus': { '1.2': 'Polynomial, Rational & Radical Equations', '1.3': 'Polynomial, Rational & Absolute Value Inequalities', '2.2': 'Rational Functions', '5.3': 'Sum & Difference Identities', '5.4': 'Double & Half Angle Identities', '5.6': 'Trigonometric Equations', '6.2': 'Polar Coordinates & Polar Functions', '6.4': 'Products, Quotients, Powers & Roots of Complex Numbers' },
     'Calculus I': { '2.3': 'Computing Limits', '2.4': 'Continuity', '3.3': 'Basic Rules of Differentiation', '5.2': 'The Definite Integral', '5.3': 'The Fundamental Theorem of Calculus', '5.5': 'Integration by Substitution' },
     'Calculus II': { '3.1': 'Sequences', '3.4': 'Integral Test & p-Series Test', '5.3': 'Calculus with Polar Curves', '5.4': 'Conic Sections' },
@@ -1457,7 +1469,9 @@
       // v25: every type counts live courses only (courses in development show on the Coming later
       // line, not in the numbers).
       const liveAll = all.filter(i => !isInDevelopment(i.course));
-      const counted = t === 'Applet' ? liveAll.filter((i, k) => isFinishedApplet(i) && liveAll.findIndex(j => j.launchUrl === i.launchUrl) === k) : liveAll;
+      // Elementary and Business Statistics link the same files and playlists, so every type counts
+      // each file or playlist once (itemFileKey), like the cross-listed applet above.
+      const counted = liveAll.filter((i, k) => (t !== 'Applet' || isFinishedApplet(i)) && liveAll.findIndex(j => itemFileKey(j) === itemFileKey(i)) === k);
       const courseCount = courseOrder.filter(c => counted.some(a => a.course === c)).length;
       const chips = [`${counted.length} ${unitLabel}${counted.length === 1 ? '' : 's'}`, `${courseCount} course${courseCount === 1 ? '' : 's'}`];
       setPageHeader(titleBlockHTML(t, pageTitle, null, chips));
