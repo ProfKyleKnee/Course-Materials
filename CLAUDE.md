@@ -157,6 +157,17 @@ time), and the Applets page a gallery with a course switch (a course picker firs
 in development dropped out of the course directory and type pages onto one "Coming later" line; applet
 counts became finished-only (`isFinishedApplet()`); and Calc III's older playlists were linked with an
 `olderRecording` note. See `.claude/rules/wiring.md` ("Top-level type pages").
+Then the `precalc-materials` branch (merged) wired in Precalculus's real catalog from
+`Course Materials/PreCalc/` (44 Guide & Notes, 33 worksheets, the Trigonometric Identities sheet as a
+resource; no videos yet) and took it out of `coursesInDevelopment`. Then the `statistics-materials`
+branch (not yet merged) replaced the single "Statistics" placeholder course with two live courses,
+**Elementary Statistics** (MTH 165) and **Business Statistics** (MTH 225), built from one combined
+`Course Materials/Statistics/` folder. The two courses teach the same material, so every file both
+use exists once, headed "MTH 165/225", and is listed under both courses (the same cross-listing as the
+Riemann Sum applet); the MTH 225 extras live in a `Business Stats Only/` subfolder in each chapter.
+Both courses use the same YouTube playlists. Site-wide totals now count a shared file or playlist once
+(`itemFileKey()` in `js/app.js`, mirrored in `js/home.js`). See `.claude/rules/wiring.md` ("Courses
+that share files").
 
 ---
 
@@ -203,6 +214,16 @@ just static binary assets served as-is. Organized per course as `Course Material
 - `Skill Checks/Skill Check N/` — the Skills Check Practice + `_Solutions` pair used for the
   `LectureGuideNotes`-typed Skill Check items (see below). Only the Practice/Solutions files are
   used; per-part (A/B/C) variants and guideline docs were pruned as not needed for the catalog.
+
+`Course Materials/PreCalc/` uses the same `Notes/Ch. N (<title>)/` + `Worksheets/` layout (no
+Blended Sessions or Skill Checks). `Course Materials/Statistics/` holds **both** stats courses:
+`Notes/Ch. N (<title>)/` holds the files Elementary and Business Statistics share (each document's
+first line reads "MTH 165/225"), plus a `Worksheets/` subfolder, and chapters 2, 3, 4, 5, 9 and 10
+also have a `Business Stats Only/` subfolder (its own `Worksheets/` inside) for MTH 225-only sections
+(2.3.3, 3.5, 4.3, 5.1, 5.3, 9.4, 10.3), whose files read "MTH 225". The MTH 165 versions were treated
+as the up-to-date copy when the old separate `Elementary Stats`/`Business Stats` folders were merged.
+The course line sits in a three-column title table at the top of each document; its left column must
+be at least 106.9pt wide or "MTH 165/225" wraps to two lines.
 Every `guideFile`/`notesFile`/`worksheetFile`/`solutionsFile` path in `js/data.js` for a course with
 real content is a relative path into this tree; `fileLinkHTML()` (`js/app.js`) renders it as a real
 link only when the path isn't `'#'` or empty.
@@ -294,10 +315,10 @@ whichever page script loads next:
 | Global | Type | Contents |
 |---|---|---|
 | `items` | array of objects | Every material on the site |
-| `courseOrder` | array of strings | `["Precalculus", "Calculus I", "Calculus II", "Calculus III", "Linear Algebra", "Discrete", "Statistics"]` — display order and the canonical course-name spellings |
+| `courseOrder` | array of strings | `["Precalculus", "Calculus I", "Calculus II", "Calculus III", "Elementary Statistics", "Business Statistics", "Linear Algebra", "Discrete"]` — display order and the canonical course-name spellings |
 | `typeOrder` | array of strings | `["Applet", "Worksheet", "LectureGuideNotes", "LectureVideo"]` |
 | `typeLabel` | object | Type key → human label (`Applet: "Applets"`, `LectureGuideNotes: "Lecture Guides/Notes"`, …) |
-| `coursesInDevelopment` | array of strings | Courses with no real materials wired up yet — currently `["Precalculus", "Linear Algebra", "Discrete", "Statistics"]`. Shared between `js/app.js` (left off the course directory and type pages except for one "Coming later" line, and out of their counts; caution-tape badge and "In Development" pill if a course page is reached directly — see "In-development course lock" in wiring.md) and `js/home.js` (excluded from the hero "Courses" stat count). Remove a course from this list once its real catalog replaces the placeholder items. |
+| `coursesInDevelopment` | array of strings | Courses with no real materials wired up yet — currently `["Linear Algebra", "Discrete"]`. Shared between `js/app.js` (left off the course directory and type pages except for one "Coming later" line, and out of their counts; caution-tape badge and "In Development" pill if a course page is reached directly — see "In-development course lock" in wiring.md) and `js/home.js` (excluded from the hero "Courses" stat count). Remove a course from this list once its real catalog replaces the placeholder items. |
 
 ### `items` schema
 
@@ -349,17 +370,18 @@ An optional `resource: true` field marks an item as *not* belonging to any unit 
 the unit grouping entirely: they share one "Resources" section page, an "Extras · Resources"
 accordion on the course page, and a Resources section after the last unit on the type pages.
 
-For courses in `coursesInDevelopment` (Precalculus, Linear Algebra, Discrete, Statistics), every
-file/URL field in the dataset is still a single hand-written placeholder item with `'#'` values —
-not necessarily one per type, though: Precalculus and Linear Algebra each carry only a
-`LectureGuideNotes` placeholder, Discrete only a `Worksheet`, and Statistics both; none of the four
-has ever had a `LectureVideo` placeholder, and Precalculus/Linear Algebra's one-off `Applet`
-placeholders (Unit Circle Explorer, Eigenvalues & Eigenvectors) were removed on the
-`RelatedRate-Wiring` branch as dead weight with no real applet behind them.
-**Calculus I, II, and III are the exception** — every `LectureGuideNotes`, `Worksheet`, and
-(for Calc I/II) `LectureVideo` item has a real `guideFile`/`notesFile`/`worksheetFile`/
-`solutionsFile` (a path into `Course Materials/Calc <N>/...`, see above) or `playlistUrl` (a real
-YouTube playlist link). Calc III's `LectureVideo` items are a mix — see the `inProgress` note above.
+For courses in `coursesInDevelopment` (Linear Algebra, Discrete), every file/URL field in the
+dataset is still a single hand-written placeholder item with `'#'` values: Linear Algebra carries
+only a `LectureGuideNotes` placeholder and Discrete only a `Worksheet`. Linear Algebra's one-off
+`Applet` placeholder (Eigenvalues & Eigenvectors) was removed on the `RelatedRate-Wiring` branch as
+dead weight with no real applet behind it.
+**Every other course is real** — every `LectureGuideNotes`, `Worksheet`, and `LectureVideo` item in
+Precalculus, Calculus I/II/III, and Elementary/Business Statistics has a real `guideFile`/`notesFile`/
+`worksheetFile`/`solutionsFile` (a path into `Course Materials/<Course folder>/...`, see above) or
+`playlistUrl` (a real YouTube playlist link). Calc III's `LectureVideo` items are a mix — see the
+`inProgress` note above — and Precalculus has no videos yet. Precalculus and Elementary Statistics
+still carry `underConstruction: true` `Applet` placeholders (`launchUrl: '#'`), which show as
+"Under Construction" cards and are left out of every applet count.
 `fileLinkHTML()` (`js/app.js`) renders `'#'` and empty values as an inert, grayed-out `<span>` with
 a tooltip instead of a live link; `launchApplet()` (`js/app.js`) no-ops on `'#'`. Worksheet/Guide/
 Notes links are rendered with `{ newTab: true }` (opens `target="_blank" rel="noopener"`) so a
@@ -383,6 +405,22 @@ Calculus I/II/III's `items[]` entries are hand-written, real data — not genera
 | Calculus II | 40 | 62 | 36 | 3 | 141 |
 | Calculus III | 45 | 45 | 40 (22 real, 11 of them `olderRecording`; 18 `inProgress`) | 1 | 131 |
 
+Precalculus, Elementary Statistics and Business Statistics were generated from their folders by
+one-off scratch scripts (not committed) and then hand-checked; their counts at the time they went live:
+
+| Course | LectureGuideNotes | Worksheet | LectureVideo | Applet (all Under Construction) |
+|---|---|---|---|---|
+| Precalculus | 44 (incl. 1 resource) | 33 | 0 | 4 |
+| Elementary Statistics | 35 (incl. 3 resources) | 29 | 31 | 12 |
+| Business Statistics | 42 (incl. 3 resources) | 35 | 37 | 0 |
+
+The two stats courses share everything Elementary lists (same paths, same playlists); Business adds
+the `Business Stats Only/` sections. Stats chapter review worksheets ("Ch. 2 Worksheet", "Distribution
+Review Worksheet", ...) sit on an `N.999` "Chapter N Review" page with `review: true` and a
+`reviewNote`; the Simulation and Vocabulary worksheets use a `reviewNote` alone to tell them apart from
+the section's own worksheet. 10.3 and 11.5 have no playlist, and the channel's "Statistics: Introductory
+Videos" playlist is deliberately not linked anywhere.
+
 Calc I's chapters (2-5) don't align with its pedagogical unit numbers (1-4), since Chapter 1 has no
 unit of its own (just the "Graphs To Know" resource item) and Unit 1 starts at Chapter 2.
 `unitLabelOverrides` / `unitLabel(course, u)` (`js/app.js`) remaps the *displayed* unit number for
@@ -404,7 +442,7 @@ II's "Course Review" only, after the `calc2cleanup` branch moved Series Review a
 ### Consumers
 | Consumer | Uses |
 |---|---|
-| `js/home.js` | `items`, `courseOrder`, `typeOrder`, `coursesInDevelopment` — for the hero stat numbers (the "Courses" count excludes courses in `coursesInDevelopment`; the four type counts don't) |
+| `js/home.js` | `items`, `courseOrder`, `typeOrder`, `coursesInDevelopment` — for the hero stat numbers (the "Courses" count excludes courses in `coursesInDevelopment`; the four type counts don't, but count a file or playlist listed under two courses once) |
 | `js/app.js` | `items`, `courseOrder`, `typeOrder`, `typeLabel`, `coursesInDevelopment` — for every rendered view, search, and the footer date. Search (`searchableText()`) matches title, course, type label, section numbers, `sectionLabel`, and Standard/Blended subtype — not just title+course. |
 | `js/about.js` | Nothing — doesn't load `js/data.js` at all. `about.html`'s content (bio, course list) is hand-written static markup, not rendered from `items`. |
 
