@@ -262,6 +262,10 @@
   .item-tag { font-size: 12px; color: var(--muted); }
   .item-pill { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--accent-2); background: var(--soft); padding: 2px 8px; border-radius: 8px; margin-top: 6px; }
   .item-pill.in-progress-pill { color: #B7791F; background: #FCF1DA; margin-left: 4px; }
+  /* Videos that may never be recorded (Calc III, inProgress: true in js/data.js) say "Coming later" in the
+     same muted grey as the "Coming later" line for courses in development, not the amber warning,
+     so nothing reads as a promise that they are on the way. */
+  .item-pill.later-pill { color: var(--muted); background: var(--soft); margin-left: 4px; }
   .filetype-badge { display: inline-block; font-size: 10px; font-weight: 700; color: var(--muted); background: var(--bg); border: 1px solid var(--border); padding: 2px 7px; border-radius: 7px; margin-top: 6px; margin-right: 4px; letter-spacing: 0.03em; }
 
   .recent-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: #2E8B57; background: #E6F4EC; padding: 2px 8px; border-radius: 8px; margin-top: 6px; }
@@ -492,13 +496,13 @@
   .mat-dev-c { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
   .mat-dev-c .cc-glyph { width: 30px; height: 30px; border-radius: 9px; opacity: 0.7; }
   .cd-later { margin-top: 18px; }
-  /* The applets course switch: a four-way version of the sliding toggle (All + three courses). */
-  .seg.seg-4 { grid-template-columns: repeat(4, 1fr); }
-  .seg-4 .seg-thumb { width: calc(25% - 1.5px); }
-  .seg-4[data-i="1"] .seg-thumb { transform: translateX(100%); }
-  .seg-4[data-i="2"] .seg-thumb { transform: translateX(200%); }
-  .seg-4[data-i="3"] .seg-thumb { transform: translateX(300%); }
-  .seg-4[data-i="2"] button:nth-of-type(3), .seg-4[data-i="3"] button:nth-of-type(4) { color: var(--accent); }
+  /* The applets course switch: the sliding toggle with All plus one button per course that has
+     applets. The count isn't fixed (it grew past four when Precalculus and Elementary Statistics got
+     applet cards, and the old four-column version wrapped onto two rows), so segHTML() writes the
+     button count as --n and the picked index as --i, and the thumb is sized and moved from those. */
+  .seg.seg-n { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .seg-n .seg-thumb { width: calc((100% - 6px) / var(--n)); transform: translateX(calc(var(--i) * 100%)); }
+  .seg-n button[aria-pressed="true"] { color: var(--accent); }
   /* The phone's "Choose a course" picker, shown only until a course (or See all) is picked. */
   .ap-picker { display: none; }
   .ap-picker-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px 4px; }
@@ -510,7 +514,9 @@
     .ap-unpicked .ap-picker { display: block; }
     .ap-unpicked .ap-filter, .ap-unpicked .ap-block { display: none; }
     .ap-filter .seg { display: grid; width: 100%; }
-    .seg-4 button { padding-left: 4px; padding-right: 4px; }
+    /* Six buttons don't fit a phone's width on one line each, so a long label ("Elem Stats") wraps
+       onto two lines inside its button instead of pushing the page sideways. */
+    .seg.seg-n button { padding-left: 2px; padding-right: 2px; white-space: normal; line-height: 1.15; }
     .mat-controls { flex-direction: column; align-items: stretch; }
     .mat-controls .seg { display: grid; width: 100%; }
     .mat-acc-btn, .mat-head-static { padding: 12px 14px; }

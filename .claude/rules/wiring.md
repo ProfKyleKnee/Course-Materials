@@ -107,8 +107,12 @@ header chips count live courses only (and, for Applets, finished applets only �
   counts by CSS (no re-render, so open units stay open). A unit with nothing on a track drops out
   (`data-empty`, e.g. Calc I's Extras is Advanced only); a course with no Advanced worksheets
   (Calc III) shows a "Standard worksheets only" note under Advanced.
-- **Applets** (`appletsPageHTML()`): a gallery block per course with every tile showing, plus an
-  All / Calc I / II / III switch (`.seg-4`, a four-way sliding toggle). On a phone (≤640px) the page
+- **Applets** (`appletsPageHTML()`): a gallery block per course with every tile showing, plus a
+  sliding switch with All and one short-named button per block (`.seg-n`; `segHTML()` writes the
+  button count as `--n` and the picked index as `--i`, so it fits any number of courses, and on
+  phones long labels wrap inside their button). Elementary and Business Statistics share one
+  "Statistics" block and "Stats" button here only (`appletGroupOf`), with an applet listed under both
+  shown once; course pages and the other type pages keep the two apart. On a phone (≤640px) the page
   first shows a "Choose a course" picker with "See all N" at the top (`.ap-unpicked`); there's no
   picker on desktop. Course counts read "3 applets · 1 coming" when some are Under Construction.
 - **State**: which course and unit are open (`state.matCourse`/`matUnit`), the track (`matTrack`) and
