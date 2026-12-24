@@ -343,10 +343,11 @@ Type-dependent fields:
 | `LectureVideo` | `playlistUrl`, optional `inProgress: true` or `olderRecording: true` (see below), `videoCount` + `videoSeconds` (the playlist's number of videos and total runtime, shown as "7 videos · 57 min"; re-pulled from YouTube once a semester as part of the site review — see below) |
 | `Applet` | `launchUrl`, `curve` (an SVG path `d` string used for the card's mini-graph and the dot's `offset-path`) |
 
-An optional `inProgress: true` field on a `LectureVideo` item means the section has been recorded
-but the playlist isn't linked yet (as opposed to a course in `coursesInDevelopment`, which has no
-materials of any kind). It renders an amber "In Progress" pill on the item's card and list row, and
-the item gets no Watch button. Currently only used on Calculus III (18 of its 40 `LectureVideo`
+An optional `inProgress: true` field on a `LectureVideo` item means the section has no video yet
+and may never get one (Kyle records these only if a class needs them, so the site must not promise
+them). It renders a grey "Coming later" pill (`.later-pill`, the same wording and muted grey as the
+"Coming later" line for courses in `coursesInDevelopment`) on the item's card and list row, the Videos
+page counts them as "N coming later", and the item gets no Watch button. Currently only used on Calculus III (18 of its 40 `LectureVideo`
 items), which has filmed far fewer sections than Calculus I/II.
 
 An optional `olderRecording: true` field marks a linked playlist recorded years before the current

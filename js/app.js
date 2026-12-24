@@ -548,6 +548,10 @@
   // clicking an <a href> does by default. Placeholder ('#'/empty) applets stay a plain <div> with
   // no href at all, matching the existing no-op convention for unlinked cards elsewhere in the site
   // rather than giving them a dead link to right-click.
+  // Elementary and Business Statistics teach the same material, so their applets are the same tools:
+  // every stats applet card says "Statistics", and the Applets page shows the two courses as one
+  // "Statistics" block (appletsPageHTML()). Course pages and the other type pages keep them apart.
+  const appletGroupOf = { 'Elementary Statistics': 'Statistics', 'Business Statistics': 'Statistics' };
   function appletCardHTML(a, unitColor) {
     const styleAttr = unitColor ? ` style="--unit-color:${unitColor};"` : '';
     const isPlaceholder = !a.launchUrl || a.launchUrl === '#';
@@ -558,7 +562,7 @@
       <div class="ac-title">${a.title}</div>
       <div class="ac-body">
         <div class="ac-tile">${tileSVG(a)}</div>
-        <div class="ac-desc">${a.desc}<span class="course-tag">${a.course}</span>${a.underConstruction ? `<span class="item-pill in-progress-pill uc-pill">Under Construction</span>` : ''}${recentBadgeHTML(a.updated)}</div>
+        <div class="ac-desc">${a.desc}<span class="course-tag">${appletGroupOf[a.course] || a.course}</span>${a.underConstruction ? `<span class="item-pill in-progress-pill uc-pill">Under Construction</span>` : ''}${recentBadgeHTML(a.updated)}</div>
       </div>
     </${tag}>`;
   }
@@ -572,7 +576,7 @@
       <div>
         <span class="filetype-badge">${fileTypeLabel[i.type]}</span>
         ${i.subtype === 'Blended' ? `<span class="item-pill">Advanced</span>` : ''}
-        ${i.inProgress ? `<span class="item-pill in-progress-pill">In Progress</span>` : ''}
+        ${i.inProgress ? `<span class="item-pill later-pill">Coming later</span>` : ''}
         ${recentBadgeHTML(i.updated)}
       </div>
     </div>`;
@@ -756,8 +760,10 @@
   // css/styles.css). pickSeg moves the thumb first; a handler that re-renders the page waits for the
   // slide to finish, since re-rendering would replace the toggle mid-animation. ----------
   const SEG_SLIDE_MS = 320;  // matches .seg-thumb's transition in css/styles.css
+  // An N-way switch (class seg-n) sizes its thumb from --n and moves it by --i; the two-way ones
+  // go by data-i alone.
   function segHTML(labels, active, handler, cls) {
-    return `<div class="seg${cls ? ' ' + cls : ''}" data-i="${active}" role="group">
+    return `<div class="seg${cls ? ' ' + cls : ''}" data-i="${active}" style="--n:${labels.length};--i:${active};" role="group">
       <span class="seg-thumb"></span>${labels.map((l, k) => `<button type="button" aria-pressed="${k === active}" onclick="pickSeg(this, ${k}, '${handler}')">${l}</button>`).join('')}
     </div>`;
   }
@@ -765,6 +771,7 @@
     const seg = btn.closest('.seg');
     if (seg.dataset.i === String(k)) return;
     seg.dataset.i = k;
+    seg.style.setProperty('--i', k);
     seg.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
     if (handler === 'setFileFormat') setFileFormat(k);   // swaps buttons in place, no re-render
     else setTimeout(() => window[handler](k), SEG_SLIDE_MS);
@@ -845,7 +852,7 @@
   function resourceTitle(i) { return i.title.replace(/ \(Advanced\)$/, ''); }
   function itemPillsHTML(i, showSubtype) {
     return (showSubtype && i.subtype === 'Blended' ? ` <span class="item-pill">Blended/Honors</span>` : '')
-      + (i.inProgress ? ` <span class="item-pill in-progress-pill">In Progress</span>` : '')
+      + (i.inProgress ? ` <span class="item-pill later-pill">Coming later</span>` : '')
       + (i.underConstruction ? ` <span class="item-pill in-progress-pill">Under Construction</span>` : '')
       + (isRecentlyUpdated(i.updated) ? ' ' + recentBadgeHTML(i.updated) : '');
   }
@@ -1119,14 +1126,14 @@
       if (typeVal === 'LectureVideo') {
         const ready = mine.filter(i => !i.inProgress);
         sub = `${matCount(typeVal, ready.length)} · ${fmtRuntime(ready.reduce((s, i) => s + (i.videoSeconds || 0), 0))}`
-          + (ready.length < mine.length ? ` · ${mine.length - ready.length} being recorded` : '');
+          + (ready.length < mine.length ? ` · ${mine.length - ready.length} coming later` : '');
       }
       // A unit's count follows the track: both counts are written, CSS shows the current one. A unit
       // with nothing on a track (Calc I's Extras is Advanced only) drops out under that track.
       const countHTML = list => {
         if (typeVal === 'LectureVideo') {
           const wait = list.filter(i => i.inProgress).length;
-          return `<span class="mu-n">${matCount(typeVal, list.length - wait)}${wait ? ` · ${wait} coming` : ''}</span>`;
+          return `<span class="mu-n">${matCount(typeVal, list.length - wait)}${wait ? ` · ${wait} coming later` : ''}</span>`;
         }
         if (!split) return `<span class="mu-n">${matCount(typeVal, list.length)}</span>`;
         const s = list.filter(i => i.subtype !== 'Blended').length, a = list.length - s;
@@ -1162,21 +1169,36 @@
     return `${toggles ? `<div class="mat-controls">${toggles}</div>` : ''}<div class="mat-list" data-track="${track}">${blocks}${comingLaterHTML()}</div>`;
   }
 
+  // Short course names for the Applets page's course switch, so every button fits on one row.
+  const segCourseLabel = { 'Precalculus': 'Precalc', 'Calculus I': 'Calc I', 'Calculus II': 'Calc II', 'Calculus III': 'Calc III', 'Statistics': 'Stats' };
   function appletsPageHTML(all, live) {
     const finished = list => list.filter(isFinishedApplet).length;
     const subFor = list => matCount('Applet', finished(list)) + (finished(list) < list.length ? ` · ${list.length - finished(list)} coming` : '');
     // A cross-listed applet counts once in the total, the same rule as the page header.
     const total = new Set(all.filter(isFinishedApplet).map(i => i.launchUrl)).size;
+    const groups = [...new Set(live.map(c => appletGroupOf[c] || c))].map(name => {
+      const courses = live.filter(c => (appletGroupOf[c] || c) === name);
+      // An applet listed under both stats courses shows once (same launchUrl, or same title for
+      // Under Construction placeholders that have none).
+      const seen = new Set();
+      const list = all.filter(i => courses.includes(i.course)).filter(i => {
+        const key = i.launchUrl && i.launchUrl !== '#' ? i.launchUrl : i.title;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }).sort(sectionCompare);
+      return { name, glyph: courseGlyphHTML(courses[0]), list };
+    });
     const picked = state.apCourse === undefined || state.apCourse === null ? null : Number(state.apCourse);
     const picker = `<div class="ap-picker">
       <div class="ap-picker-top"><span class="ap-picker-t">Choose a course</span><button type="button" class="ap-all" onclick="pickAppletCourse(0, true)">See all ${total}<span class="mat-chev">${chevronRightSVG}</span></button></div>
-      ${live.map((c, k) => `<button type="button" class="ap-pick" onclick="pickAppletCourse(${k + 1}, true)">${courseGlyphHTML(c)}<span class="mat-text"><span class="mat-name">${c}</span><span class="mat-sub">${subFor(all.filter(i => i.course === c))}</span></span><span class="mat-chev">${chevronRightSVG}</span></button>`).join('')}
+      ${groups.map((g, k) => `<button type="button" class="ap-pick" onclick="pickAppletCourse(${k + 1}, true)">${g.glyph}<span class="mat-text"><span class="mat-name">${g.name}</span><span class="mat-sub">${subFor(g.list)}</span></span><span class="mat-chev">${chevronRightSVG}</span></button>`).join('')}
     </div>`;
-    const filter = `<div class="mat-controls ap-filter">${segHTML(['All', ...live.map(c => c.replace('Calculus', 'Calc'))], picked || 0, 'pickAppletCourse', 'seg-sm seg-4')}</div>`;
-    const blocks = live.map((c, k) => {
-      const mine = all.filter(i => i.course === c).sort(sectionCompare);
-      return `<div class="mat-acc ap-block" id="grp-${slug(c)}" data-ci="${k + 1}"${picked && picked !== k + 1 ? ' hidden' : ''}>
-        <div class="mat-head-static">${courseGlyphHTML(c)}<span class="mat-text"><span class="mat-name">${c}</span><span class="mat-sub">${subFor(mine)}</span></span></div>
+    const filter = `<div class="mat-controls ap-filter">${segHTML(['All', ...groups.map(g => segCourseLabel[g.name] || g.name)], picked || 0, 'pickAppletCourse', 'seg-sm seg-n')}</div>`;
+    const blocks = groups.map((g, k) => {
+      const mine = g.list;
+      return `<div class="mat-acc ap-block" id="grp-${slug(g.name)}" data-ci="${k + 1}"${picked && picked !== k + 1 ? ' hidden' : ''}>
+        <div class="mat-head-static">${g.glyph}<span class="mat-text"><span class="mat-name">${g.name}</span><span class="mat-sub">${subFor(mine)}</span></span></div>
         <div class="mat-applets"><div class="applet-grid">${mine.map(a => appletCardHTML(a)).join('')}</div></div>
       </div>`;
     }).join('');
@@ -1227,7 +1249,7 @@
     document.querySelectorAll('#page .ap-block').forEach(b => { b.hidden = k !== 0 && b.dataset.ci !== String(k); });
     if (fromPicker) {
       const seg = document.querySelector('#page .ap-filter .seg');
-      if (seg) { seg.dataset.i = k; seg.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === k))); }
+      if (seg) { seg.dataset.i = k; seg.style.setProperty('--i', k); seg.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === k))); }
       window.scrollTo(0, 0);
     }
     persistMaterialsState();
