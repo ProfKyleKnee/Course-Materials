@@ -155,56 +155,91 @@
     return 0;
   }
 
-  // Calc 2's Chapters 4 (Power Series) and 5 (Parametric & Polar) are one pedagogical unit
-  // (Unit 4) in the Blended Sessions folder structure (Course Materials/Calc 2/Blended
-  // Sessions/Unit 4/ holds both 4.x and 5.x worksheets) -- unlike Calc 1's overrides below, this
-  // is a real grouping merge, not just a display-label renumbering, so it lives in unitOf() itself
-  // and folds every Chapter 5 item into the Chapter 4 carousel/label on Calc II's Applets/
-  // Worksheets/Lecture Guides/Lecture Videos pages.
-  const unitMergeOverrides = {
-    'Calculus II': { '5': '4' },
+  // ---------- v26: units and chapters (unit-colors branch). A course is a few units, each a theme
+  // that holds one or more textbook chapters: Statistics' Unit 1, Describing Data, is Chapters 1-2,
+  // while every Calc unit is a single chapter (Calc I's Unit 1 is Chapter 2, since its Chapter 1 is
+  // only the Graphs To Know resource; Calc II's Unit 4 is Chapters 4-5, matching the Blended
+  // Sessions folder). Units are what get a color, an accordion and a "Unit N" label everywhere; a
+  // unit with more than one chapter also shows a heading per chapter inside it (chapterHeadHTML()).
+  // A course not listed here (still in development) falls back to one unit per chapter. ----------
+  const statsUnits = [['Describing Data', [1, 2]], ['Probability & Distributions', [3, 4, 5, 6]], ['Inference', [7, 8, 9, 10]], ['Regression', [11]]];
+  const courseUnits = {
+    'Precalculus': [['Algebra', [1, 2]], ['Trigonometry', [3, 4, 5]], ['Further Topics', [6, 7]]],
+    'Calculus I': [['Limits', [2]], ['Derivatives', [3]], ['Applications of Derivatives', [4]], ['Integration', [5]]],
+    'Calculus II': [['Applications of Integrals', [1]], ['Integration Techniques', [2]], ['Infinite Series', [3]], ['Power Series; Polar & Parametric Curves & Conics', [4, 5]]],
+    'Calculus III': [['Three-Dimensional Space; Vectors', [1]], ['Vector-Valued Functions', [2]], ['Partial Derivatives', [3]], ['Multiple Integrals', [4]], ['Topics In Vector Calculus', [5]]],
+    'Elementary Statistics': statsUnits,
+    'Business Statistics': statsUnits,
   };
-  function unitOf(item) {
-    const s = (item.sections && item.sections[0]) || '0';
-    const chapter = s.split('.')[0] || '0';
-    const merge = unitMergeOverrides[item.course];
-    return (merge && merge[chapter]) || chapter;
-  }
-
-  // Calc 1's textbook chapters (2-5) don't line up with its pedagogical unit numbers (1-4) --
-  // Chapter 1 has no unit of its own (just the Graphs To Know resource), so Unit 1 starts at
-  // Chapter 2. This maps the raw chapter number (unitOf's return value) to the number shown to
-  // students; grouping/filtering still keys off the raw chapter number everywhere else.
-  const unitLabelOverrides = {
-    'Calculus I': { '2': '1', '3': '2', '4': '3', '5': '4' },
-  };
-  function unitLabel(course, u) {
-    const overrides = unitLabelOverrides[course];
-    return (overrides && overrides[u]) || u;
-  }
-
-  // ---------- v21: unit titles for the browse-by-topic view and the unit pages. Keyed by the same raw
-  // unitOf() value the grouping uses (so Calc I is keyed by chapter 2-5, Calc II's merged Unit 4 by
-  // '4'). Every title is the chapter folder name under Course Materials/<Course>/Notes/ — keep the
-  // two in sync when a folder is renamed. ----------
-  const unitTitles = {
-    'Elementary Statistics': { '1': 'Basics of Statistics', '2': 'Descriptive Statistics', '3': 'Probability', '4': 'Discrete Probability Distributions', '5': 'Continuous Probability Distributions', '6': 'Sampling Distributions', '7': 'Hypothesis Tests for Parameters', '8': 'Estimating the Value of a Parameter', '9': 'Tests for Multiple Samples', '10': 'Additional Inferential Procedures', '11': 'Regression' },
-    'Business Statistics': { '1': 'Basics of Statistics', '2': 'Descriptive Statistics', '3': 'Probability', '4': 'Discrete Probability Distributions', '5': 'Continuous Probability Distributions', '6': 'Sampling Distributions', '7': 'Hypothesis Tests for Parameters', '8': 'Estimating the Value of a Parameter', '9': 'Tests for Multiple Samples', '10': 'Additional Inferential Procedures', '11': 'Regression' },
+  // Chapter titles are the chapter folder names under Course Materials/<Course>/Notes/ — keep the
+  // two in sync when a folder is renamed.
+  const statsChapters = { '1': 'Basics of Statistics', '2': 'Descriptive Statistics', '3': 'Probability', '4': 'Discrete Probability Distributions', '5': 'Continuous Probability Distributions', '6': 'Sampling Distributions', '7': 'Hypothesis Tests for Parameters', '8': 'Estimating the Value of a Parameter', '9': 'Tests for Multiple Samples', '10': 'Additional Inferential Procedures', '11': 'Regression' };
+  const chapterTitles = {
+    'Elementary Statistics': statsChapters,
+    'Business Statistics': statsChapters,
     'Precalculus': { '1': 'Equations & Inequalities', '2': 'Polynomial & Rational Functions', '3': 'Trigonometric Functions', '4': 'Trigonometry & Triangles', '5': 'Trigonometric Identities & Equations', '6': 'Vectors, Polar Coordinates, & Complex Numbers', '7': 'Sequences & Series' },
     'Calculus I': { '2': 'Limits', '3': 'Derivatives', '4': 'Applications of Derivatives', '5': 'Integration' },
-    'Calculus II': { '1': 'Applications of Integrals', '2': 'Integration Techniques', '3': 'Infinite Series', '4': 'Power Series; Polar & Parametric Curves & Conics' },
+    'Calculus II': { '1': 'Applications of Integrals', '2': 'Integration Techniques', '3': 'Infinite Series', '4': 'Power Series', '5': 'Polar & Parametric Curves & Conics' },
     'Calculus III': { '1': 'Three-Dimensional Space; Vectors', '2': 'Vector-Valued Functions', '3': 'Partial Derivatives', '4': 'Multiple Integrals', '5': 'Topics In Vector Calculus' },
   };
-  function unitTitle(course, u) {
-    return (unitTitles[course] && unitTitles[course][u]) || '';
+  function chapterOfSection(s) { return (s || '0').split('.')[0] || '0'; }
+  // The unit key (its number, as a string) a chapter belongs to. A chapter missing from a listed
+  // course's units gets a 'ch'-prefixed key so it can't land in a real unit by number.
+  function unitOfChapter(course, chapter) {
+    const units = courseUnits[course];
+    if (!units) return chapter;
+    const k = units.findIndex(([, chs]) => chs.map(String).includes(String(chapter)));
+    return k < 0 ? 'ch' + chapter : String(k + 1);
   }
-  // Raw unit keys (unitOf values) a course has real, non-resource items in, in numeric order.
+  function unitOf(item) {
+    return unitOfChapter(item.course, chapterOfSection((item.sections || [])[0]));
+  }
+  function unitOfSection(course, s) { return unitOfChapter(course, chapterOfSection(s)); }
+  // Unit keys are the unit numbers students see, so the label is the key itself.
+  function unitLabel(course, u) { return u; }
+  function unitChapters(course, u) {
+    const units = courseUnits[course];
+    return units && units[Number(u) - 1] ? units[Number(u) - 1][1].map(String) : [String(u)];
+  }
+  function unitTitle(course, u) {
+    const units = courseUnits[course];
+    if (units && units[Number(u) - 1]) return units[Number(u) - 1][0];
+    return chapterTitle(course, u);
+  }
+  function chapterTitle(course, ch) { return (chapterTitles[course] && chapterTitles[course][ch]) || ''; }
+  function isMultiChapterUnit(course, u) { return unitChapters(course, u).length > 1; }
+  function chapterRangeText(course, u) {
+    const chs = unitChapters(course, u);
+    return chs.length > 1 ? `Chapters ${chs[0]}–${chs[chs.length - 1]}` : `Chapter ${chs[0]}`;
+  }
+  // The heading a multi-chapter unit shows above each chapter's rows (course page and type pages).
+  // `has` lists the worksheet tracks that have rows under it, so the Standard / Advanced switch can
+  // hide a heading whose rows are all hidden.
+  function chapterHeadHTML(course, ch, has) {
+    return `<div class="ch-head"${has ? ` data-has="${has}"` : ''}><span class="ch-num">Chapter ${ch}</span><span class="ch-name">${chapterTitle(course, ch)}</span></div>`;
+  }
+  // Rows for one unit's items with a chapter heading before each chapter, when the unit has more
+  // than one. `items` must already be in section order.
+  function rowsWithChapterHeads(course, u, list, rowFn, trackOf) {
+    if (!isMultiChapterUnit(course, u)) return list.map(rowFn).join('');
+    let last = null;
+    return list.map(i => {
+      const ch = chapterOfSection((i.sections || [])[0]);
+      let head = '';
+      if (ch !== last) {
+        last = ch;
+        const has = trackOf ? [...new Set(list.filter(j => chapterOfSection((j.sections || [])[0]) === ch).map(trackOf))].join(' ') : '';
+        head = chapterHeadHTML(course, ch, has);
+      }
+      return head + rowFn(i);
+    }).join('');
+  }
+  // Unit keys a course has real, non-resource items in, in numeric order.
   function courseUnitKeys(course) {
     return [...new Set(items.filter(i => i.course === course && !i.resource).map(unitOf))]
       .sort((a, b) => Number(a) - Number(b));
   }
-  // The URL carries the number students actually see ("unit-1" for Calc I's Chapter 2), so a
-  // route's label has to be mapped back to the raw key the rest of the code groups by.
+  // Old .../unit-<n> links carry the number students see, which is now the unit key itself.
   function unitFromLabel(course, label) {
     return courseUnitKeys(course).find(u => unitLabel(course, u) === label) || null;
   }
@@ -484,11 +519,16 @@
     });
   }
 
-  // ---------- v18: cycling accent palette for per-unit card/header color on Tier 3 pages ----------
-  const unitAccentPalette = ['#6478D6', '#3F9C82', '#B8862F', '#B15FA8', '#4A90A4'];
+  // ---------- v26: one color per unit — blue, teal, violet, sand, rose. No course has more than five
+  // units (see courseUnits), so a color never repeats within a course. Unit N always gets the Nth
+  // color; only a course without courseUnits (one unit per chapter) could cycle past five. ----------
+  const unitAccentPalette = ['#516CBD', '#1E8888', '#83559E', '#9C703A', '#A45859'];
   function unitColorMap(units) {
     const map = {};
-    units.forEach((u, idx) => { map[u] = unitAccentPalette[idx % unitAccentPalette.length]; });
+    units.forEach((u, idx) => {
+      const n = /^\d+$/.test(u) ? Number(u) - 1 : idx;
+      map[u] = unitAccentPalette[n % unitAccentPalette.length];
+    });
     return map;
   }
 
@@ -647,13 +687,6 @@
     'Calculus III': { '4.6': 'Triple Integrals in Cylindrical & Spherical Coordinates', '5.2': 'Line Integrals' },
   };
 
-  // Same chapter -> unit mapping unitOf() uses, but for one section string, so an item that lists
-  // sections in more than one place can be placed section by section.
-  function unitOfSection(course, s) {
-    const chapter = s.split('.')[0] || '0';
-    const merge = unitMergeOverrides[course];
-    return (merge && merge[chapter]) || chapter;
-  }
   function sectionKeyCompare(a, b) {
     const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
     for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
@@ -780,10 +813,12 @@
   // ---------- v23: file buttons. One PDF/Word switch per page decides what every Guide/Notes/
   // Worksheet/Solutions button opens, so a card never needs more than two buttons. PDFs open in a
   // new tab; Word files download (their .docx twin sits next to the PDF — see noWordFiles in
-  // js/data.js). The choice is remembered per browser, as a convenience only. ----------
+  // js/data.js). Every visit starts on PDF; a switch to Word lasts only for that visit (sessionStorage),
+  // so a student who once picked Word isn't handed Word files from then on. ----------
   const FILE_FORMAT_KEY = 'cm-file-format';
   let fileFormat = 'pdf';
-  try { if (localStorage.getItem(FILE_FORMAT_KEY) === 'word') fileFormat = 'word'; } catch (e) { /* ignore */ }
+  try { if (sessionStorage.getItem(FILE_FORMAT_KEY) === 'word') fileFormat = 'word'; } catch (e) { /* ignore */ }
+  try { localStorage.removeItem(FILE_FORMAT_KEY); } catch (e) { /* ignore */ }   // the old saved-forever choice
   const pdfIconSVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>`;
   const wordBtnIconSVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M8.5 11l1.5 6 2-4.5 2 4.5 1.5-6"/></svg>`;
   const playIconSVG = `<svg class="fill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`;
@@ -801,7 +836,7 @@
   }
   function setFileFormat(k) {
     fileFormat = k ? 'word' : 'pdf';
-    try { localStorage.setItem(FILE_FORMAT_KEY, fileFormat); } catch (e) { /* ignore */ }
+    try { sessionStorage.setItem(FILE_FORMAT_KEY, fileFormat); } catch (e) { /* ignore */ }
     document.querySelectorAll('#page [data-pdf]').forEach(el => { el.outerHTML = fileBtnHTML(el.dataset.pdf, el.dataset.label); });
   }
   function fileFormatToggleHTML() {
@@ -938,8 +973,14 @@
     const color = isRes ? 'var(--border)' : unitColorMap(courseUnitKeys(course))[page.unit];
     const group = page.group ? model.groups[page.group] : null;
     const split = group && group.pages.length > 1;
+    // A unit with several chapters also names the page's chapter ("Unit 1: Describing Data ·
+    // Chapter 2: Descriptive Statistics"); a single-chapter unit would only repeat itself.
+    const ch = chapterOfSection(key);
+    const unitPart = isMultiChapterUnit(course, page.unit)
+      ? `Unit ${unitLabel(course, page.unit)}: ${unitTitle(course, page.unit)} · Chapter ${ch}: ${chapterTitle(course, ch)}`
+      : `Unit ${unitLabel(course, page.unit)} · ${unitTitle(course, page.unit)}`;
     const eyebrow = isRes ? `${course} · Course-wide`
-      : (split ? `Unit ${unitLabel(course, page.unit)} · ${group.key} ${group.title}` : `Unit ${unitLabel(course, page.unit)} · ${unitTitle(course, page.unit)}`);
+      : (split ? `${unitPart} · ${group.key} ${group.title}` : unitPart);
     const idx = model.pages.indexOf(page);
     const prev = idx > 0 ? model.pages[idx - 1] : null;
     const next = idx >= 0 && idx < model.pages.length - 1 ? model.pages[idx + 1] : null;
@@ -1002,7 +1043,16 @@
     const units = keys.map(u => {
       const pages = model.pages.filter(p => p.unit === u);
       const shown = new Set();
-      const rows = pages.map(p => {
+      // A unit with several chapters gets a heading above each chapter's rows.
+      const multi = isMultiChapterUnit(course, u);
+      let lastCh = null;
+      const head = p => {
+        const ch = chapterOfSection(p.key);
+        if (!multi || ch === lastCh) return '';
+        lastCh = ch;
+        return chapterHeadHTML(course, ch);
+      };
+      const rows = pages.map(p => head(p) + (() => {
         const g = p.group ? model.groups[p.group] : null;
         if (!g || g.pages.length < 2) return sectionRowHTML(course, p);
         if (shown.has(g.key)) return '';
@@ -1015,8 +1065,8 @@
           </button>
           <div class="acc-body"><div class="acc-inner sec-grp-inner">${g.pages.map(gp => sectionRowHTML(course, gp)).join('')}</div></div>
         </div>`;
-      }).join('');
-      return accUnit(u, colors[u], `Unit ${unitLabel(course, u)}`, unitTitle(course, u), `${pages.length} section${pages.length === 1 ? '' : 's'}`, rows, '');
+      })()).join('');
+      return accUnit(u, colors[u], `Unit ${unitLabel(course, u)}`, unitTitle(course, u), `${chapterRangeText(course, u)} · ${pages.length} section${pages.length === 1 ? '' : 's'}`, rows, '');
     });
     // Course-wide review packets and reference sheets: one row each, all opening the Resources page.
     const res = model.byKey.resources;
@@ -1145,7 +1195,7 @@
         const open = state.matCourse === c && state.matUnit === key;
         return `<div class="mat-unit${open ? ' open' : ''}" data-unit="${key}" data-empty="${emptyFor(list)}" style="--uc:${color};">
           <button type="button" class="mat-unit-btn" aria-expanded="${open}" onclick="toggleMatUnit(this)"><span class="mu-text"><b>${label}</b><span class="mu-title">${title}</span></span>${countHTML(list)}<span class="mat-chev">${chevronRightSVG}</span></button>
-          <div class="acc-body"><div class="acc-inner"><div class="lrow-list">${list.map(row).join('')}</div></div></div>
+          <div class="acc-body"><div class="acc-inner"><div class="lrow-list">${key === 'resources' ? list.map(row).join('') : rowsWithChapterHeads(c, key, list, row, split ? (i => i.subtype === 'Blended' ? 'Blended' : 'Standard') : null)}</div></div></div>
         </div>`;
       };
       const colorMap = unitColorMap(courseUnitKeys(c));
@@ -1315,7 +1365,7 @@
     // A visit to .../unit-N (isolatedUnit) opens that unit and scrolls to it instead of hiding the rest.
     if (state.isolatedUnit && units.includes(state.isolatedUnit)) unitSectionOpen.set(`${slugId}|${state.isolatedUnit}`, true);
 
-    const sectionHTML = (key, id, color, numHTML, titleText, list) => {
+    const sectionHTML = (key, id, color, numHTML, titleText, list, u) => {
       const open = unitSectionOpen.has(key) ? unitSectionOpen.get(key) : false;
       return `
         <details class="unit-section" id="${id}" data-key="${key}" style="--unit-color:${color};"${open ? ' open' : ''} ontoggle="onUnitSectionToggle(this)">
@@ -1324,12 +1374,12 @@
             ${numHTML}<span class="us-title">${titleText}</span>
             <span class="us-count">${list.length} item${list.length === 1 ? '' : 's'}</span>
           </summary>
-          <div class="lrow-list">${list.map(i => typeRowHTML(i, !splitTrack)).join('')}</div>
+          <div class="lrow-list">${u ? rowsWithChapterHeads(course, u, list, i => typeRowHTML(i, !splitTrack)) : list.map(i => typeRowHTML(i, !splitTrack)).join('')}</div>
         </details>`;
     };
     const sections = units.map(u => {
       const inUnit = unitMatches.filter(i => unitOf(i) === u);
-      return sectionHTML(`${slugId}|${u}`, `grp-unit-${u}`, colorMap[u], `<span class="us-num">Unit ${unitLabel(course, u)}</span>`, unitTitle(course, u), inUnit);
+      return sectionHTML(`${slugId}|${u}`, `grp-unit-${u}`, colorMap[u], `<span class="us-num">Unit ${unitLabel(course, u)}</span>`, unitTitle(course, u), inUnit, u);
     });
     if (resourceItems.length) {
       sections.push(sectionHTML(`${slugId}|resources`, 'grp-resources', 'var(--border)', '', 'Resources', resourceItems));

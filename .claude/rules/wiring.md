@@ -140,7 +140,8 @@ Business Statistics alone lists the files in each chapter's `Business Stats Only
   returns the item's `launchUrl`/`playlistUrl`/`worksheetFile`/`guideFile`/`notesFile` (falling back to
   its `id` for `'#'` placeholders), and the top-level type page headers count distinct keys. `js/home.js`'s
   hero counts use a copy of the same rule. A course's own card and pages still count all its items.
-- **Keeping it in sync:** both courses' `unitTitles` and `groupTitles` entries are identical copies. A
+- **Keeping it in sync:** both courses share `statsUnits`/`statsChapters` (units and chapter titles),
+  and their `groupTitles` entries are identical copies. A
   new shared file needs a row under each course. A new MTH 225-only file goes in `Business Stats Only/`
   and gets a Business Statistics row only.
 
@@ -189,7 +190,8 @@ couple of clicks.
   notes, then buttons. Only applets and Resources-page items keep their titles. Students see
   "Advanced" everywhere for Blended worksheets (type-page switch, bulk-download buttons, ZIP names,
   item titles); `subtype: 'Blended'` stays the data value. Each card has at most two buttons (`itemButtonsHTML()`).
-  The PDF/Word choice (`fileFormat`, saved in `localStorage` as `cm-file-format`) swaps every
+  The PDF/Word choice (`fileFormat`; every visit starts on PDF, and a switch to Word lasts only that
+  visit, kept in `sessionStorage` as `cm-file-format`) swaps every
   `[data-pdf]` button in place (`setFileFormat()`); Word buttons point at the `.docx` twin and are
   disabled for paths in `noWordFiles`. Video cards show `videoCount`/`videoSeconds` (see §3 of
   CLAUDE.md). Prev/next walk every page of the course in order, labeled "Section 2.3.2" (or the page
@@ -206,8 +208,9 @@ couple of clicks.
   (`sectionSearchMatches()` in `js/app.js`; `sectionResults()` in `js/search.js` does the same off raw
   `items[]` for `index.html`/`about.html`, linking to `section-<key>`). Item results open the item's
   section page.
-- **Unit titles** come from `unitTitles` in `js/app.js`, which mirrors the chapter folder names under
-  `Course Materials/<Course>/Notes/` — rename a folder and this map and the `data.js` paths together.
+- **Unit and chapter titles** come from `courseUnits` and `chapterTitles` in `js/app.js` (see "Units and
+  chapters" below). Chapter titles mirror the folder names under `Course Materials/<Course>/Notes/` —
+  rename a folder and that map and the `data.js` paths together.
 - **Type pages** (`tier3`): `tier3BodyHTML()` renders one `<details class="unit-section">` per unit
   (closed by default; Resources last) holding light `.lrow` rows — section range, topic (links to the
   section page), and the same file buttons styled as text links. Above them: a Standard / Blended/Honors
@@ -216,33 +219,35 @@ couple of clicks.
   stack full width. Open state lives in `unitSectionOpen` so the filter's re-render doesn't reset it.
   Applets are a flat `.applet-grid`. A visit to `.../unit-N` (`isolatedUnit`) opens and scrolls to that unit.
 
-## Unit grouping and labeling overrides
-`unitOf(item)` (`js/app.js`) derives an item's unit purely from `sections[0]`'s leading chapter
-number — every `tier3` unit section and the `isolatedUnit` route key off its raw return value (section
-pages and the course-page accordions use `unitOfSection()` per section instead), so a course whose textbook chapters don't line up 1:1 with
-its taught units needs one of two different override mechanisms depending on *what* is misaligned:
+## Units and chapters
+Built on the `unit-colors` branch (from `mockups/units-chapters.html`; `mockups/unit-colors.html`
+holds the color options that were turned down). It replaced `unitLabelOverrides` (Calc I's relabel)
+and `unitMergeOverrides` (Calc II's Ch 4+5 merge) with one table.
+- **`courseUnits`** (`js/app.js`): per course, a list of `[unit title, [chapters]]`. A unit is a theme
+  holding one or more textbook chapters (Statistics' Describing Data is Chapters 1–2; every Calc unit
+  but Calc II's Unit 4 is one chapter). Both stats courses share `statsUnits`. A course missing from
+  the table (Linear Algebra, Discrete) falls back to one unit per chapter.
+- **`unitOf(item)` / `unitOfSection(course, s)`** turn the chapter of `sections[0]` (or of one section)
+  into the unit number as a string, and that number is what every grouping, route (`/unit-<n>`) and
+  "Unit N" label uses, so `unitLabel()` is now just the key. A chapter a listed course doesn't map
+  gets a `'ch'`-prefixed key so it can't fall into a real unit by number; check new sections land in a
+  real unit when adding a chapter.
+- **`chapterTitles`** mirrors the chapter folder names under `Course Materials/<Course>/Notes/`
+  (rename a folder and this map together). `unitTitle()` reads `courseUnits`.
+- **Chapter headings**: a unit with more than one chapter (`isMultiChapterUnit()`) shows
+  `chapterHeadHTML()` above each chapter's rows on the course page (`unitAccordionHTML()`), the
+  course's type pages (`tier3BodyHTML()`) and the top-level type pages' unit rows
+  (`rowsWithChapterHeads()`). On worksheet pages with the Standard / Advanced switch, each heading's
+  `data-has` lists the tracks with rows under it so CSS hides an empty one. The section-page header
+  then reads "Unit 1: Describing Data · Chapter 2: Descriptive Statistics"; single-chapter units keep
+  "Unit 2 · Derivatives". The course page's unit meta reads "Chapters 1–2 · 8 sections" (hidden on
+  phones, like before).
+- **Colors**: `unitAccentPalette` is five colors (blue, teal, violet, sand, rose) and Unit N always
+  gets the Nth, so no course repeats one. The "Unit N" and "Chapter N" labels take the unit's color.
+  Adding a sixth unit to any course would repeat blue, so add a sixth color first.
 
-- **Relabel only** (`unitLabelOverrides`, keyed by course): the chapter numbers already group
-  correctly — Chapter *N* content belongs together — but the number shown to students differs from
-  the chapter number. Calculus I is the only user: Chapter 1 has no unit of its own (just the
-  "Graphs To Know" resource item), so Unit 1 starts at Chapter 2 and every later chapter's displayed
-  label shifts down by one (`unitLabel(course, u)` remaps `2`→"1", `3`→"2", etc.). Grouping itself is
-  untouched — each chapter is still its own carousel, just relabeled.
-- **Real merge** (`unitMergeOverrides`, keyed by course, consulted inside `unitOf()` itself before
-  `unitLabelOverrides` ever sees the value): two or more chapters are genuinely the *same* taught
-  unit and must land in one carousel together, not just share a display number. Calculus II is the
-  only user: Chapter 4 (Power Series) and Chapter 5 (Parametric & Polar) are both Unit 4 per the
-  `Course Materials/Calc 2/Blended Sessions/Unit 4/` folder (it holds both 4.x and 5.x worksheets),
-  so `unitMergeOverrides['Calculus II']['5'] = '4'` folds every Chapter 5 item into the Chapter 4
-  group. This changes grouping for every existing item with that chapter number, course-wide — not
-  just whichever item prompted adding the override — so before adding a new merge entry, confirm
-  with the user that the folding applies to *every* item in that chapter, not only the one you're
-  currently working on.
-
-When wiring in a new item (applet or otherwise), check both maps for its course before trusting
-`sections[0]`'s chapter number as the unit it'll display under — a `unitMergeOverrides` entry can
-move an item into a different carousel than its raw chapter number would suggest, same as it did for
-the Polar Graphing & Integration applet (`sections: ['5.2', '5.3.2']`, but displays as Unit 4).
+Changing a course's units regroups every item in those chapters (all types, applets included), so
+confirm with the user before moving a chapter to another unit.
 
 ## In-development course lock
 `js/app.js` defines `isInDevelopment(course)`, `devTapeHTML(course)`, and `devPillHTML(course)`,
@@ -304,7 +309,7 @@ photo, and `about.html` uses it again for its own photo. All references are docu
    opening (see "Mobile menu overlay" above). `js/app.js` additionally has `closeMobileMenu()`, used
    by `browse.html`'s in-SPA `onclick` links; all three files also register a document-level `click`
    listener that closes the menu on an outside tap.
-7. **Palette hexes.** `unitAccentPalette` in `js/app.js:241` is a literal hex array, unrelated to
+7. **Palette hexes.** `unitAccentPalette` in `js/app.js` is a literal hex array, unrelated to
    the `:root` variables in `css/styles.css`.
 
 ## Wiring an applet into the main site

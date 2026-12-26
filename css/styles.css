@@ -471,9 +471,10 @@
   .mat-unit-btn:hover .mu-title { color: var(--accent); }
   .mat-unit .mat-chev, .mat-unit .mat-chev svg { width: 16px; height: 16px; }
   .mu-text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .mu-text b { color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; font-size: 12px; }
+  .mu-text b { color: var(--uc); text-transform: uppercase; letter-spacing: 0.4px; font-size: 12px; }
   .mu-title { font-weight: 700; font-size: 14px; }
   .mu-n { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .mat-unit[data-unit="resources"] .mu-text b { color: var(--muted); }
   .mat-unit .lrow-list { margin: 0 14px 6px; padding: 0 10px; background: #FFFFFF; border-top: 1px solid var(--border); }
   .mat-none { display: none; margin-top: 12px; font-size: 13px; color: var(--muted); font-style: italic; }
   /* Standard / Advanced: data-track on .mat-list hides the other track's rows, counts and empty
@@ -536,7 +537,7 @@
   .unit-section > summary:hover .us-title { color: var(--accent); }
   .us-chev svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; transition: transform 0.15s; }
   .unit-section[open] .us-chev svg { transform: rotate(90deg); }
-  .us-num { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .us-num { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--unit-color, var(--muted)); white-space: nowrap; }
   .us-title { font-size: 15.5px; font-weight: 700; min-width: 0; }
   .us-count { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
   .unit-section > .grid, .unit-section > .applet-grid { padding: 4px 18px 18px; }
@@ -632,9 +633,24 @@
   .acc-unit { background: var(--card); border-radius: 16px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); border-left: 6px solid var(--unit-color, var(--border)); overflow: hidden; }
   .acc-unit-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 15px 18px; background: none; border: 0; font-family: inherit; text-align: left; color: var(--text); cursor: pointer; }
   .acc-unit-btn:hover .acc-unit-name { color: var(--accent); }
-  .acc-unit-num { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .acc-unit-num { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--unit-color, var(--muted)); white-space: nowrap; }
+  .acc-unit-resources .acc-unit-num { color: var(--muted); }
   .acc-unit-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; }
   .acc-unit-meta { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  /* ---------- v26: chapter headings. A unit that holds more than one chapter (Statistics, Precalculus,
+     Calc II's Unit 4) lists a heading above each chapter's rows: on the course page, the course's
+     type pages and the top-level type pages. The chapter label takes the unit's color (--unit-color,
+     or --uc inside the top-level pages' unit rows); single-chapter units have no headings. ---------- */
+  .ch-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding: 12px 0 5px; }
+  .ch-head:not(:first-child) { border-top: 1px solid var(--border); margin-top: 4px; }
+  .acc-inner > .ch-head { padding: 14px 18px 4px; }
+  .ch-num { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: var(--unit-color, var(--uc, var(--accent))); white-space: nowrap; }
+  .ch-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .ch-head + .lrow { border-top: 0; }
+  /* The Standard / Advanced switch hides rows by CSS, so it hides a chapter heading with no rows on
+     the current track too (data-has lists the tracks that have rows under it). */
+  .mat-list[data-track="Standard"] .mat-split .ch-head:not([data-has~="Standard"]),
+  .mat-list[data-track="Blended"] .mat-split .ch-head:not([data-has~="Blended"]) { display: none; }
   .acc-chev svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
   .acc-unit.open > .acc-unit-btn .acc-chev svg, .sec-grp.open > .sec-grp-btn .acc-chev svg { transform: rotate(90deg); }
   .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -662,7 +678,7 @@
   .sp-head { background: var(--card); border-radius: 16px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); border-left: 6px solid var(--unit-color, var(--accent-2)); padding: 18px 22px; }
   .sp-head-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
   .sp-head-text { min-width: 0; }
-  .sp-eyebrow { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--eyebrow); font-weight: 700; }
+  .sp-eyebrow { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--eyebrow); font-weight: 700; line-height: 1.5; margin-bottom: 4px; }
   .sp-title { margin: 4px 0 0; font-size: 24px; font-weight: 700; line-height: 1.25; }
   .sp-num { color: var(--accent); margin-right: 10px; font-variant-numeric: tabular-nums; }
   .sp-fmt { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--muted); }

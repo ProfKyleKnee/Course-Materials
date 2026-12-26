@@ -422,18 +422,16 @@ Review Worksheet", ...) sit on an `N.999` "Chapter N Review" page with `review: 
 the section's own worksheet. 10.3 and 11.5 have no playlist, and the channel's "Statistics: Introductory
 Videos" playlist is deliberately not linked anywhere.
 
-Calc I's chapters (2-5) don't align with its pedagogical unit numbers (1-4), since Chapter 1 has no
-unit of its own (just the "Graphs To Know" resource item) and Unit 1 starts at Chapter 2.
-`unitLabelOverrides` / `unitLabel(course, u)` (`js/app.js`) remaps the *displayed* unit number for
-Calculus I only (chapter `2`→"Unit 1", `3`→"2", `4`→"3", `5`→"4"); `unitOf()`'s raw return value
-(the chapter number) is still what's used for grouping/filtering/`isolateUnit()` state everywhere —
-only the on-screen "Unit N" text changes. Calc II has a *different* kind of override: its Chapter 4
-(Power Series) and Chapter 5 (Parametric & Polar) are one pedagogical unit (Unit 4) per the Blended
-Sessions folder structure, so `unitMergeOverrides` folds Chapter 5 into Chapter 4 inside `unitOf()`
-itself — a real grouping merge, not just a relabel, so every Chapter 5 item (Lecture Guides/Notes,
-Worksheets, Lecture Videos, and the Polar Graphing & Integration applet alike) shows up in the same
-Unit 4 carousel as Chapter 4 items. See `.claude/rules/wiring.md` for the mechanism. Calc III has no
-override — its textbook chapter numbers and pedagogical unit numbers already align 1:1.
+**Units and chapters** (the `unit-colors` branch). A course is a few units (themes), each holding one
+or more textbook chapters, set in `courseUnits` in `js/app.js`: Statistics (both courses) has
+Describing Data (Ch 1–2), Probability & Distributions (3–6), Inference (7–10), Regression (11);
+Precalculus has Algebra (1–2), Trigonometry (3–5), Further Topics (6–7); Calc I's four units are
+Chapters 2–5 one each (its Chapter 1 is only the Graphs To Know resource); Calc II's Units 1–3 are one
+chapter each and Unit 4 is Chapters 4–5 (matching the Blended Sessions folder); Calc III's five units
+are one chapter each. `unitOf()` returns the unit number, which is also what students see. Each unit
+gets its own color (five colors, never repeated in a course), and a unit with more than one chapter
+shows a heading per chapter on the course page, the type pages and in the section-page header. See
+`.claude/rules/wiring.md` ("Units and chapters").
 
 Both Calc II and Calc III also carry a handful of `resource: true` items beyond the "reference
 sheet" pattern described above — cumulative review packets and exam-practice worksheets (e.g. Calc

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit color options</title>
+<!-- Mockup only. Today unitAccentPalette in js/app.js has five colors and repeats them, so the
+     11-unit stats courses reuse colors from Unit 6 on. Each panel below shows one candidate
+     site-wide scheme on the real course-page accordion (css/styles.css's .acc-unit rules), for
+     whichever course is picked at the top. The palette and accordion rules are copied from
+     css/styles.css so the file opens on its own. -->
+<style>
+  :root { --bg: #F5F5FA; --accent: #3B4FC2; --text: #3A3A3C; --muted: #6E6E86; --border: #DCDCF0; --soft: #EDEEFA; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+  .acc-list { display: flex; flex-direction: column; }
+  .acc-unit { border-radius: 16px; overflow: hidden; }
+  .acc-unit-btn { display: flex; align-items: center; gap: 12px; color: var(--text); }
+  .acc-unit-num { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .acc-unit-name { flex: 1; min-width: 0; font-weight: 700; }
+  .acc-chev svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .bar { position: sticky; top: 0; z-index: 5; background: #FFFFFF; border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  .bar h1 { font-size: 17px; margin: 0 auto 0 0; color: var(--text); }
+  .bar .picks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bar button { border: 1px solid var(--border); background: #FFFFFF; color: var(--muted); border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .bar button.on { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 22px; padding: 22px 20px 40px; max-width: 1200px; margin: 0 auto; }
+  .opt { background: #FFFFFF; border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+  .opt h2 { margin: 0; font-size: 18px; color: var(--text); }
+  .opt h2 span { color: var(--accent); margin-right: 6px; }
+  .opt p { margin: 6px 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+  .opt p b { color: var(--text); font-weight: 600; }
+  .strip { display: flex; gap: 3px; margin-bottom: 14px; }
+  .strip i { flex: 1; height: 22px; border-radius: 5px; position: relative; }
+  .strip i::after { content: attr(data-n); position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; color: #FFFFFF; }
+  .opt .acc-list { gap: 8px; }
+  .opt .acc-unit { background: var(--bg); box-shadow: none; border: 1px solid var(--border); border-left: 6px solid var(--unit-color, var(--border)); }
+  .opt .acc-unit-btn { padding: 11px 14px; cursor: default; }
+  .opt .acc-unit-name { font-size: 14.5px; }
+  .part-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; margin: 8px 0 -2px 4px; }
+  .part-label:first-child { margin-top: 0; }
+  .hex { margin-top: 12px; font: 11.5px ui-monospace, Consolas, monospace; color: var(--muted); line-height: 1.6; word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Unit colors: round 2</h1>
+  <div class="picks" id="courses"></div>
+</div>
+<div class="grid" id="grid"></div>
+
+<script>
+  // Unit titles copied from unitTitles in js/app.js (Calc I keyed by the unit number students see).
+  const courses = {
+    'Elementary Statistics': ['Basics of Statistics', 'Descriptive Statistics', 'Probability', 'Discrete Probability Distributions', 'Continuous Probability Distributions', 'Sampling Distributions', 'Hypothesis Tests for Parameters', 'Estimating the Value of a Parameter', 'Tests for Multiple Samples', 'Additional Inferential Procedures', 'Regression'],
+    'Precalculus': ['Equations & Inequalities', 'Polynomial & Rational Functions', 'Trigonometric Functions', 'Trigonometry & Triangles', 'Trigonometric Identities & Equations', 'Vectors, Polar Coordinates, & Complex Numbers', 'Sequences & Series'],
+    'Calculus I': ['Limits', 'Derivatives', 'Applications of Derivatives', 'Integration'],
+    'Calculus III': ['Three-Dimensional Space; Vectors', 'Vector-Valued Functions', 'Partial Derivatives', 'Multiple Integrals', 'Topics In Vector Calculus'],
+  };
+
+  // Second round (first round's rainbow sweep, number chips and single blue ramp were all turned
+  // down). Every option keeps the "Unit N" label and stays away from a full rainbow.
+  const t = (i, n) => (n === 1 ? 0 : i / (n - 1));
+
+  // E: the cool side of the wheel only, blue → indigo → violet → plum, getting a little deeper as
+  // the course goes on. Every other unit is nudged lighter so neighbors don't blur together.
+  const cool = n => Array.from({ length: n }, (_, i) =>
+    `oklch(${(0.64 - t(i, n) * 0.12 + (i % 2 ? 0.05 : 0)).toFixed(3)} 0.12 ${(245 + t(i, n) * 95).toFixed(1)})`);
+
+  // F: two of the site's colors, blue and teal, taking turns and deepening through the course.
+  // Neighbors always differ in hue; the same hue two units apart differs in depth.
+  const twoTone = n => Array.from({ length: n }, (_, i) =>
+    `oklch(${(0.68 - t(i, n) * 0.2).toFixed(3)} ${i % 2 ? 0.09 : 0.12} ${i % 2 ? 200 : 268})`);
+
+  // G: a fixed set of grayed-down colors (slate, sage, sand, mauve...). Several hues, but all low
+  // saturation so they read as calm accents rather than a rainbow. Ordered so neighbors differ.
+  const muted = ['#6C7FB8', '#7FA38A', '#B89A6A', '#9C7BA0', '#5F969E', '#B5826F', '#8783BD', '#8E9868', '#AC7C8B', '#6F8DA8', '#A08E70', '#80708F'];
+
+  // H: units grouped into the big parts of each course, one color per part (blue, teal, violet,
+  // sand), lighter to deeper inside a part. The groupings are a first guess to edit.
+  const parts = {
+    'Elementary Statistics': [['Describing data', 2], ['Probability & distributions', 4], ['Inference', 4], ['Regression', 1]],
+    'Precalculus': [['Algebra', 2], ['Trigonometry', 3], ['Further topics', 2]],
+    'Calculus I': [['Limits', 1], ['Derivatives', 2], ['Integration', 1]],
+    'Calculus III': [['Vectors & curves', 2], ['Partial derivatives', 1], ['Multiple integrals & vector calculus', 2]],
+  };
+  const partHues = [[268, 0.12], [195, 0.09], [310, 0.11], [75, 0.08]];
+  const byPart = (n, c) => parts[c].flatMap(([, size], p) => Array.from({ length: size }, (_, i) =>
+    `oklch(${(0.64 - t(i, size) * 0.14).toFixed(3)} ${partHues[p][1]} ${partHues[p][0]})`));
+  const partStarts = c => { let k = 0; const m = {}; parts[c].forEach(([name, size]) => { m[k] = name; k += size; }); return m; };
+
+  const options = [
+    { key: 'E', name: 'Cool family', colors: cool,
+      desc: '<b>Blues, indigos, violets and plums only</b>, deepening slightly through the course. More range than one blue, none of the warm colors. In an 11-unit course, units far apart (1 vs 3) can look alike, but neighbors stay distinct.' },
+    { key: 'F', name: 'Blue / teal two-tone', colors: twoTone,
+      desc: '<b>Two of the site\'s colors take turns</b>, both deepening as the course goes on. Neighbors always look different and it stays very on-brand. It doesn\'t give each unit its own color, though: odd units are all blue and even units are all teal.' },
+    { key: 'G', name: 'Muted palette', colors: n => muted.slice(0, n),
+      desc: '<b>Twelve grayed-down colors</b> (slate, sage, sand, mauve, dusty teal, clay...). Every unit gets its own color and there\'s no rainbow order, but it is still several hues, just quieter ones.' },
+    { key: 'H', name: 'Color by part of the course', colors: byPart, parts: true,
+      desc: '<b>One color per big part of the course</b> (e.g. stats: describing data, probability, inference, regression), lighter to deeper within a part, with a small part label above it. Color then means something. The groupings shown are my first guess and would be yours to set per course.' },
+  ];
+
+  // Reads back any CSS color as hex, so the oklch() options can show real values.
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  function toHex(c) {
+    ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+
+  const chev = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+  let course = 'Elementary Statistics';
+  function render() {
+    document.getElementById('courses').innerHTML = Object.keys(courses).map(c =>
+      `<button type="button" class="${c === course ? 'on' : ''}" onclick="course='${c}';render()">${c} (${courses[c].length})</button>`).join('');
+    const titles = courses[course];
+    document.getElementById('grid').innerHTML = options.map(o => {
+      const cols = o.colors(titles.length, course).map(toHex);
+      const starts = o.parts ? partStarts(course) : {};
+      const rows = titles.map((title, i) => `${starts[i] ? `<div class="part-label" style="color:${cols[i]}">${starts[i]}</div>` : ''}<div class="acc-unit" style="--unit-color:${cols[i]};"><div class="acc-unit-btn">
+          <span class="acc-unit-num">Unit ${i + 1}</span>
+          <span class="acc-unit-name">${title}</span><span class="acc-chev">${chev}</span></div></div>`).join('');
+      const extras = `<div class="acc-unit"><div class="acc-unit-btn"><span class="acc-unit-num">Extras</span><span class="acc-unit-name">Resources</span><span class="acc-chev">${chev}</span></div></div>`;
+      return `<section class="opt">
+        <h2><span>${o.key}</span>${o.name}</h2>
+        <p>${o.desc}</p>
+        <div class="strip">${cols.map((c, i) => `<i style="background:${c}" data-n="${i + 1}"></i>`).join('')}</div>
+        <div class="acc-list">${rows}${extras}</div>
+        <div class="hex">${cols.join('  ')}</div>
+      </section>`;
+    }).join('');
+  }
+  render();
+</script>
+</body>
+</html>

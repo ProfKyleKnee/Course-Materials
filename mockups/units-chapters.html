@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Units and chapters</title>
+<!-- Mockup only (unit-colors branch). Option H from mockups/unit-colors.html taken further: a
+     course is a few colored units, and a unit holds one or more chapters. Sections and their titles
+     are the real ones from js/data.js (split sections like 2.3.1/2.3.2 are shown as one row with a
+     part count). The Statistics and Precalculus unit groupings are a first guess. Standalone on
+     purpose: the palette and accordion rules are copied from css/styles.css. -->
+<style>
+  :root { --bg: #F5F5FA; --card: #FFFFFF; --accent: #3B4FC2; --text: #3A3A3C; --muted: #6E6E86; --eyebrow: #8A8AA3; --border: #DCDCF0; --soft: #EDEEFA; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+  .bar { position: sticky; top: 0; z-index: 5; background: #FFFFFF; border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .bar h1 { font-size: 16px; margin: 0 auto 0 0; }
+  .picks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .picks button { border: 1px solid var(--border); background: #FFFFFF; color: var(--muted); border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .picks button.on { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+  .note { background: #FFFFFF; border: 1px dashed var(--border); border-radius: 14px; padding: 14px 16px; font-size: 13.5px; line-height: 1.55; color: var(--muted); margin-bottom: 16px; }
+  .note b { color: var(--text); }
+  .head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .head h2 { margin: 0; font-size: 24px; }
+  .head .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; font-size: 12.5px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 4px; background: var(--uc); }
+
+  /* Course-page accordion, as in css/styles.css (.acc-unit etc.), plus the chapter headings. */
+  .acc-list { display: flex; flex-direction: column; gap: 10px; }
+  .acc-unit { background: var(--card); border-radius: 16px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); border-left: 6px solid var(--uc); overflow: hidden; }
+  .acc-unit-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 15px 18px; background: none; border: 0; font: inherit; text-align: left; color: var(--text); cursor: pointer; }
+  .acc-unit-num { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--uc); white-space: nowrap; }
+  .acc-unit-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; }
+  .acc-unit-meta { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .chev { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s; flex-shrink: 0; }
+  .acc-unit.open .acc-unit-btn .chev { transform: rotate(90deg); }
+  .acc-body { display: none; border-top: 1px solid var(--border); padding-bottom: 6px; }
+  .acc-unit.open .acc-body { display: block; }
+  .ch-head { display: flex; align-items: baseline; gap: 8px; padding: 12px 18px 6px; margin-top: 4px; }
+  .ch-head + .sec-row { margin-top: 0; }
+  .ch-body + .ch-head { border-top: 1px solid var(--border); }
+  .ch-num { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: var(--uc); white-space: nowrap; }
+  .ch-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .sec-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 18px; background: none; border: 0; font: inherit; text-align: left; color: var(--text); cursor: pointer; }
+  .sec-row:hover { background: var(--soft); }
+  .sec-row.on { background: var(--soft); }
+  .sec-num { width: 46px; flex-shrink: 0; font-size: 13.5px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .sec-t { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.35; }
+  .sec-parts { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .sec-row .chev { width: 16px; height: 16px; }
+  .sec-row.extra .sec-t { color: var(--muted); font-style: italic; }
+
+  /* Right column: what the section page header would look like for the clicked row. */
+  .side { position: sticky; top: 76px; }
+  .side-t { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: var(--eyebrow); margin: 0 0 8px 4px; }
+  .sp-head { background: var(--card); border-radius: 16px; box-shadow: 0 1px 3px rgba(60,60,90,0.07); border-left: 6px solid var(--uc); padding: 16px 18px; }
+  .sp-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--uc); line-height: 1.5; }
+  .sp-eyebrow span { color: var(--eyebrow); }
+  .sp-title { font-size: 20px; font-weight: 700; margin-top: 6px; line-height: 1.3; }
+  .sp-title b { color: var(--accent); margin-right: 8px; }
+  .side .note { margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Units → chapters</h1>
+  <div class="picks" id="courses"></div>
+</div>
+<div class="wrap">
+  <div>
+    <div class="note" id="note"></div>
+    <div class="head"><div><h2 id="cname"></h2><div class="sub" id="csub"></div></div></div>
+    <div class="legend" id="legend"></div>
+    <div class="acc-list" id="list"></div>
+  </div>
+  <div class="side">
+    <div class="side-t">Section page header (click any section)</div>
+    <div id="sp"></div>
+    <div class="note">The section page keeps its unit's color on the edge, and its eyebrow now names both the unit and the chapter. On single-chapter courses (Calc) the chapter is left out, since it would just repeat the unit.</div>
+  </div>
+</div>
+
+<script>
+  const sections = {"Elementary Statistics":{"1":[{"s":"1.1","t":"Basic Statistical Concepts"},{"s":"1.2","t":"Sampling Techniques"}],"2":[{"s":"2.1","t":"Types of Data"},{"s":"2.2","t":"Measures of Central Tendency"},{"s":"2.3","t":"Measures of Dispersion","parts":2},{"s":"2.4","t":"Measures of Position & Outliers"},{"s":"2.999","t":"Chapter Review"}],"3":[{"s":"3.1","t":"Probability Rules"},{"s":"3.2","t":"The Addition Rule & Complements"},{"s":"3.3","t":"Conditional Probability"},{"s":"3.4","t":"Independence"}],"4":[{"s":"4.1","t":"Discrete Random Variables"},{"s":"4.2","t":"The Binomial Distribution"},{"s":"4.999","t":"Chapter Review"}],"5":[{"s":"5.2","t":"The Normal Distribution","parts":3},{"s":"5.999","t":"Chapter Review"}],"6":[{"s":"6.1","t":"Distribution of the Sample Mean"},{"s":"6.2","t":"Distribution of the Sample Proportion"},{"s":"6.999","t":"Chapter Review"}],"7":[{"s":"7.1","t":"Hypothesis Testing for a Population Proportion"},{"s":"7.2","t":"Hypothesis Testing for a Population Mean"},{"s":"7.999","t":"Chapter Review"}],"8":[{"s":"8.1","t":"Estimating the Population Proportion"},{"s":"8.2","t":"Estimating the Population Mean"},{"s":"8.999","t":"Chapter Review"}],"9":[{"s":"9.1","t":"Inferences about Two Proportions"},{"s":"9.2","t":"Inferences about Two Means (Independent Samples)"},{"s":"9.3","t":"Inferences about Two Means (Dependent Samples)"},{"s":"9.999","t":"Chapter Review"}],"10":[{"s":"10.1","t":"Goodness-of-Fit Test"},{"s":"10.2","t":"Test for Independence"},{"s":"10.999","t":"Chapter Review"}],"11":[{"s":"11.1","t":"Correlation"},{"s":"11.2","t":"Linear Regression"},{"s":"11.3","t":"The Coefficient of Determination"},{"s":"11.4","t":"Hypothesis Test for the Population Regression Slope"},{"s":"11.5","t":"Confidence & Prediction Intervals"}]},"Precalculus":{"1":[{"s":"1.1","t":"Quadratic Equations"},{"s":"1.2","t":"Polynomial, Rational & Radical Equations","parts":3},{"s":"1.3","t":"Polynomial, Rational & Absolute Value Inequalities","parts":null}],"2":[{"s":"2.1","t":"Polynomial Functions"},{"s":"2.2","t":"Rational Functions","parts":null}],"3":[{"s":"3.1","t":"Angle Measure"},{"s":"3.2","t":"The Trigonometric Functions"},{"s":"3.3","t":"Graphs of the Sine & Cosine Functions"},{"s":"3.4","t":"Graphs of the Secant & Cosecant Functions"},{"s":"3.5","t":"Graphs of the Tangent & Cotangent Functions"},{"s":"3.6","t":"Inverse Trigonometric Functions"}],"4":[{"s":"4.1","t":"Right Triangle Trigonometry"},{"s":"4.2","t":"The Law of Sines"},{"s":"4.3","t":"The Law of Cosines"},{"s":"4.4","t":"Area of a Triangle"}],"5":[{"s":"5.1","t":"Basic Trigonometric Identities"},{"s":"5.2","t":"Verifying Identities"},{"s":"5.3","t":"Sum & Difference Identities","parts":2},{"s":"5.4","t":"Double & Half Angle Identities","parts":2},{"s":"5.5","t":"Product & Sum Identities"},{"s":"5.6","t":"Trigonometric Equations","parts":4}],"6":[{"s":"6.1","t":"Vectors"},{"s":"6.2","t":"Polar Coordinates & Polar Functions","parts":2},{"s":"6.3","t":"Polar Forms of Complex Numbers"},{"s":"6.4","t":"Products, Quotients, Powers & Roots of Complex Numbers","parts":2}],"7":[{"s":"7.1","t":"Sequences & Series"},{"s":"7.2","t":"Arithmetic Sequences & Series"},{"s":"7.3","t":"Geometric Sequences & Series"},{"s":"7.4","t":"Mathematical Induction"},{"s":"7.5","t":"The Binomial Theorem"}]},"Calculus I":{"2":[{"s":"2.0","t":"Skills Check"},{"s":"2.2","t":"Limits (An Intuitive Approach)"},{"s":"2.3","t":"Computing Limits","parts":2},{"s":"2.4","t":"Continuity","parts":2},{"s":"2.5","t":"Epsilon-Delta Definition of Limits"}],"3":[{"s":"3.0","t":"Skills Check"},{"s":"3.1","t":"Defining the Derivative"},{"s":"3.2","t":"The Derivative as a Function"},{"s":"3.3","t":"Derivatives","parts":null},{"s":"3.5","t":"Derivatives of Trigonometric Functions"},{"s":"3.6","t":"The Chain Rule"},{"s":"3.8","t":"Implicit Differentiation"},{"s":"3.9","t":"Derivatives of Exponential and Logarithmic Functions"}],"4":[{"s":"4.0","t":"Skills Check"},{"s":"4.1","t":"Related Rates"},{"s":"4.2","t":"Linear Approximations & Differentials"},{"s":"4.3","t":"Maximum & Minimum Values"},{"s":"4.4","t":"The Mean Value Theorem"},{"s":"4.5","t":"Derivatives & the Shape of a Graph"},{"s":"4.7","t":"Optimization"},{"s":"4.8","t":"L'Hopital's Rule; Indeterminate Forms"},{"s":"4.9","t":"Newton's Method"},{"s":"4.10","t":"Antiderivatives"}],"5":[{"s":"5.1","t":"Approximating Areas"},{"s":"5.2","t":"The Definite Integral","parts":3},{"s":"5.3","t":"The Fundamental Theorem of Calculus","parts":2},{"s":"5.4","t":"Applications of Integration"},{"s":"5.5","t":"Substitution","parts":null}]},"Calculus II":{"1":[{"s":"1.0","t":"Skills Check"},{"s":"1.1","t":"Areas Between Curves"},{"s":"1.2","t":"Volumes by Revolution (Washers & Disks) & Solids Built from Bases"},{"s":"1.3","t":"Volumes By Revolution (Shell Method)"},{"s":"1.4","t":"Arc Length"},{"s":"1.5","t":"Surface Area for Solids of Revolution"},{"s":"1.6","t":"Work"},{"s":"1.7","t":"Centers of Gravity"},{"s":"1.8","t":"Hyperbolic Trigonometric Functions"},{"s":"1.999","t":"Chapter Review"}],"2":[{"s":"2.1","t":"Integration by Parts"},{"s":"2.2","t":"Integrating using Trigonometric Identities"},{"s":"2.3","t":"Trigonometric Substitutions"},{"s":"2.4","t":"Integrating using Partial Fractions"},{"s":"2.5","t":"Integration using Tables of Integrals"},{"s":"2.6","t":"Numerical Integration; Midpoint, Trapezoid, & Simpson's Rule"},{"s":"2.7","t":"Improper Integrals"}],"3":[{"s":"3.1","t":"Sequences","parts":2},{"s":"3.2","t":"Infinite Series (General, Geometric, Telescoping, & the Harmonic)"},{"s":"3.3","t":"Test for Divergence & Other Theorems"},{"s":"3.4","t":"Integral Test & p-Series Test","parts":2},{"s":"3.5","t":"The Comparison Test & Limit Comparison Test"},{"s":"3.6","t":"Alternating Series"},{"s":"3.7","t":"Ratio Test"},{"s":"3.8","t":"Root Test"}],"4":[{"s":"4.1","t":"Maclaurin and Taylor Polynomials"},{"s":"4.2","t":"Power Series"},{"s":"4.3","t":"Representing Functions as Power Series"},{"s":"4.4","t":"Taylor's Theorem & The Convergence of Taylor Series"},{"s":"4.5","t":"Manipulating Power Series"}],"5":[{"s":"5.1","t":"Parametric Equations"},{"s":"5.2","t":"Polar Coordinates"},{"s":"5.3","t":"Calculus with Polar Curves","parts":2},{"s":"5.4","t":"Summary","parts":null}]},"Calculus III":{"1":[{"s":"1.1","t":"Rectangular Coordinates in 3-Space, Spheres, & Cylindrical Surfaces"},{"s":"1.2","t":"Vectors"},{"s":"1.3","t":"Dot Product & Projections"},{"s":"1.4","t":"Cross Product"},{"s":"1.5","t":"Parametric Equations of Lines"},{"s":"1.6","t":"Planes in 3-Space"},{"s":"1.7","t":"Quadric Surfaces"}],"2":[{"s":"2.1","t":"Introduction to Vector-Valued Functions"},{"s":"2.2","t":"Calculus of Vector-Valued Functions"},{"s":"2.3","t":"Arc Length & Change of Parameter"},{"s":"2.4","t":"Unit Tangent, Normal, and Binormal Vectors"},{"s":"2.5","t":"Curvature"},{"s":"2.6","t":"Motion Along a Curve"}],"3":[{"s":"3.1","t":"Functions of Two or More Variables"},{"s":"3.2","t":"Limits and Continuity"},{"s":"3.3","t":"Partial Derivatives"},{"s":"3.4","t":"Differentiability"},{"s":"3.5","t":"The Chain Rule"},{"s":"3.6","t":"Directional Derivatives and Gradients"},{"s":"3.7","t":"Tangent Planes and Normal Vectors"},{"s":"3.8","t":"Maxima and Minima of Functions of Two Variables"},{"s":"3.9","t":"Lagrange Multipliers"}],"4":[{"s":"4.1","t":"Double Integrals"},{"s":"4.2","t":"Double Integrals over Nonrectangular Regions"},{"s":"4.3","t":"Double Integrals in Polar Coordinates"},{"s":"4.4","t":"Surface Area; Parametric Surfaces"},{"s":"4.5","t":"Triple Integrals"},{"s":"4.6","t":"Triple Integrals in Cylindrical & Spherical Coordinates","parts":2},{"s":"4.7","t":"Change of Variables in Multiple Integrals; Jacobians"},{"s":"4.8","t":"Centers of Gravity Using Multiple Integrals"}],"5":[{"s":"5.1","t":"Vector Fields"},{"s":"5.2","t":"Line Integrals","parts":2},{"s":"5.3","t":"Independence of Path; Conservative Vector Fields"},{"s":"5.4","t":"Green's Theorem"},{"s":"5.5","t":"Surface Integrals"},{"s":"5.6","t":"Applications of Surface Integrals; Flux"},{"s":"5.7","t":"The Divergence Theorem"},{"s":"5.8","t":"Stokes' Theorem"}]}};
+
+  // Five unit colors, shared by every course. No course has more than five units, so none repeats.
+  const unitColors = ['oklch(0.55 0.13 268)', 'oklch(0.57 0.09 195)', 'oklch(0.53 0.12 312)', 'oklch(0.58 0.09 70)', 'oklch(0.55 0.1 20)'];
+
+  const chapterTitles = {
+    'Elementary Statistics': { 1: 'Basics of Statistics', 2: 'Descriptive Statistics', 3: 'Probability', 4: 'Discrete Probability Distributions', 5: 'Continuous Probability Distributions', 6: 'Sampling Distributions', 7: 'Hypothesis Tests for Parameters', 8: 'Estimating the Value of a Parameter', 9: 'Tests for Multiple Samples', 10: 'Additional Inferential Procedures', 11: 'Regression' },
+    'Precalculus': { 1: 'Equations & Inequalities', 2: 'Polynomial & Rational Functions', 3: 'Trigonometric Functions', 4: 'Trigonometry & Triangles', 5: 'Trigonometric Identities & Equations', 6: 'Vectors, Polar Coordinates, & Complex Numbers', 7: 'Sequences & Series' },
+    'Calculus I': { 2: 'Limits', 3: 'Derivatives', 4: 'Applications of Derivatives', 5: 'Integration' },
+    'Calculus II': { 1: 'Applications of Integrals', 2: 'Integration Techniques', 3: 'Infinite Series', 4: 'Power Series', 5: 'Polar & Parametric Curves & Conics' },
+    'Calculus III': { 1: 'Three-Dimensional Space; Vectors', 2: 'Vector-Valued Functions', 3: 'Partial Derivatives', 4: 'Multiple Integrals', 5: 'Topics In Vector Calculus' },
+  };
+  // Units and the chapters in each. Statistics and Precalculus are a first guess to edit.
+  const units = {
+    'Elementary Statistics': [['Describing Data', [1, 2]], ['Probability & Distributions', [3, 4, 5, 6]], ['Inference', [7, 8, 9, 10]], ['Regression', [11]]],
+    'Precalculus': [['Algebra', [1, 2]], ['Trigonometry', [3, 4, 5]], ['Further Topics', [6, 7]]],
+    'Calculus I': [['Limits', [2]], ['Derivatives', [3]], ['Applications of Derivatives', [4]], ['Integration', [5]]],
+    'Calculus II': [['Applications of Integrals', [1]], ['Integration Techniques', [2]], ['Infinite Series', [3]], ['Power Series; Polar & Parametric Curves', [4, 5]]],
+    'Calculus III': [['Three-Dimensional Space; Vectors', [1]], ['Vector-Valued Functions', [2]], ['Partial Derivatives', [3]], ['Multiple Integrals', [4]], ['Topics In Vector Calculus', [5]]],
+  };
+  const notes = {
+    'Elementary Statistics': '<b>Four units instead of eleven.</b> Each unit box lists its chapters as headings, with the chapter\'s sections under them. Business Statistics would use the same units, with its extra sections in place. <b>Groupings are my guess</b>; tell me the real ones and their names.',
+    'Precalculus': '<b>Three units drawing the course together</b>, each holding two or three chapters. <b>Groupings are my guess</b>.',
+    'Calculus I': '<b>One chapter per unit, so no chapter headings</b>: it looks almost like today. The meta line still says which chapter it is, since Unit 1 is Chapter 2 here.',
+    'Calculus II': '<b>Units 1–3 are one chapter each.</b> Unit 4 holds two chapters (Power Series, and Polar & Parametric), matching the Blended Sessions folder, so only that unit shows chapter headings. Say if Chapter 5 should be its own unit instead.',
+    'Calculus III': '<b>Five units, one chapter each</b>, so no chapter headings and all five colors in use.',
+  };
+
+  const chev = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+  const range = chs => chs.length === 1 ? `Chapter ${chs[0]}` : `Chapters ${chs[0]}–${chs[chs.length - 1]}`;
+  let course = 'Elementary Statistics', openUnit = 0, picked = null;
+
+  function secLabel(r) { return r.s.endsWith('.0') || r.s.endsWith('.999') ? '' : r.s; }
+  function render() {
+    document.getElementById('courses').innerHTML = Object.keys(units).map(c =>
+      `<button type="button" class="${c === course ? 'on' : ''}" onclick="pickCourse('${c}')">${c}</button>`).join('');
+    const us = units[course];
+    document.getElementById('note').innerHTML = notes[course];
+    document.getElementById('cname').textContent = course;
+    const nCh = us.reduce((s, u) => s + u[1].length, 0);
+    document.getElementById('csub').textContent = `${us.length} units · ${nCh} chapters`;
+    document.getElementById('legend').innerHTML = us.map((u, k) => `<span style="--uc:${unitColors[k]}"><i></i>Unit ${k + 1}</span>`).join('');
+    document.getElementById('list').innerHTML = us.map(([name, chs], k) => {
+      const multi = chs.length > 1;
+      const nSec = chs.reduce((s, ch) => s + (sections[course][ch] || []).filter(r => secLabel(r)).length, 0);
+      const body = chs.map(ch => {
+        const rows = (sections[course][ch] || []).map(r => `<button type="button" class="sec-row${r.s.endsWith('.999') || r.s.endsWith('.0') ? ' extra' : ''}${picked && picked.s === r.s ? ' on' : ''}" onclick="pickSec(${k}, ${ch}, '${r.s}')">
+            <span class="sec-num">${secLabel(r)}</span><span class="sec-t">${r.t}</span>${r.parts ? `<span class="sec-parts">${r.parts} parts</span>` : ''}${chev}</button>`).join('');
+        return (multi ? `<div class="ch-head"><span class="ch-num">Chapter ${ch}</span><span class="ch-name">${chapterTitles[course][ch]}</span></div>` : '') + `<div class="ch-body">${rows}</div>`;
+      }).join('');
+      return `<div class="acc-unit${openUnit === k ? ' open' : ''}" style="--uc:${unitColors[k]}">
+        <button type="button" class="acc-unit-btn" onclick="toggleUnit(${k})"><span class="acc-unit-num">Unit ${k + 1}</span><span class="acc-unit-name">${name}</span><span class="acc-unit-meta">${range(chs)} · ${nSec} sections</span>${chev}</button>
+        <div class="acc-body">${body}</div></div>`;
+    }).join('');
+    renderSp();
+  }
+  function renderSp() {
+    const us = units[course];
+    let p = picked;
+    if (!p) { const ch = us[0][1][0]; const r = sections[course][ch].find(x => secLabel(x)); p = { k: 0, ch, s: r.s }; }
+    const [name, chs] = us[p.k];
+    const r = sections[course][p.ch].find(x => x.s === p.s);
+    const chPart = chs.length > 1 ? ` <span>·</span> Chapter ${p.ch}: ${chapterTitles[course][p.ch]}` : '';
+    document.getElementById('sp').innerHTML = `<div class="sp-head" style="--uc:${unitColors[p.k]}">
+      <div class="sp-eyebrow">Unit ${p.k + 1}: ${name}${chPart}</div>
+      <div class="sp-title">${secLabel(r) ? `<b>${r.s}</b>` : ''}${r.t}</div></div>`;
+  }
+  function pickCourse(c) { course = c; openUnit = 0; picked = null; render(); }
+  function toggleUnit(k) { openUnit = openUnit === k ? -1 : k; render(); }
+  function pickSec(k, ch, s) { picked = { k, ch, s }; render(); }
+  render();
+</script>
+</body>
+</html>
