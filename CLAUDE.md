@@ -168,6 +168,10 @@ Riemann Sum applet); the MTH 225 extras live in a `Business Stats Only/` subfold
 Both courses use the same YouTube playlists. Site-wide totals now count a shared file or playlist once
 (`itemFileKey()` in `js/app.js`, mirrored in `js/home.js`). See `.claude/rules/wiring.md` ("Courses
 that share files").
+Then the `Partial-Derivatives-Applet-Update` branch (not yet merged) fixed the Partial Derivatives
+applet's info popups being cut off at the card's right edge on smaller windows (they are now
+`position: fixed` and kept inside the window; see the sixth full-viewport gotcha in
+`.claude/rules/applets.md`).
 
 ---
 

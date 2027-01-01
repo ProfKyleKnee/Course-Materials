@@ -7,7 +7,7 @@
 // which silently darkens/desaturates SURF_LOW/SURF_HIGH's vertex-colored surface and the
 // AmbientLight/DirectionalLight intensities below, since none of those numbers were tuned for that
 // lighting model. Rebuilding against a newer three.js reproduces this exact regression.
-const { useRef, useEffect, useState } = React;
+const { useRef, useEffect, useLayoutEffect, useState } = React;
 
 const f = (x, y) => 0.2 * Math.sin(x) * Math.cos(y);
 const fx = (x, y) => 0.2 * Math.cos(x) * Math.cos(y);
@@ -1477,8 +1477,50 @@ function PartialDerivativeMockup() {
     </div>
   );
 }
+// The popup is position: fixed and placed from the icon's on-screen rect, not position: absolute
+// inside the icon's own span. Every icon sits in the right-hand control panel, so the old
+// "absolute, left: 0, 210px wide" box ran past the card's right edge and was cut off by the card's
+// overflow: hidden (seen on a 1366px-wide work PC). Fixed positioning escapes that clipping; the
+// box is then clamped to stay TIP_MARGIN px inside the window, and flipped above the icon when there
+// isn't room below it. It re-places itself on resize and on any scroll (capture phase, since #root
+// is the element that actually scrolls, not the window).
+const TIP_MARGIN = 8;
+const TIP_GAP = 5;
 function InfoTip({ text }) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const btnRef = useRef(null);
+  const tipRef = useRef(null);
+  useLayoutEffect(() => {
+    if (!open) {
+      setPos(null);
+      return;
+    }
+    const place = () => {
+      const btn = btnRef.current;
+      const tip = tipRef.current;
+      if (!btn || !tip) return;
+      const b = btn.getBoundingClientRect();
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const left = Math.max(TIP_MARGIN, Math.min(b.left, vw - w - TIP_MARGIN));
+      let top = b.bottom + TIP_GAP;
+      if (top + h > vh - TIP_MARGIN && b.top - TIP_GAP - h >= TIP_MARGIN) {
+        top = b.top - TIP_GAP - h;
+      }
+      top = Math.max(TIP_MARGIN, Math.min(top, vh - h - TIP_MARGIN));
+      setPos({ left, top });
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, text]);
   return (
     <span
       style={{
@@ -1488,6 +1530,7 @@ function InfoTip({ text }) {
       }}
     >
       <button
+        ref={btnRef}
         onClick={() => setOpen((o) => !o)}
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
@@ -1515,12 +1558,16 @@ function InfoTip({ text }) {
       </button>
       {open && (
         <div
+          ref={tipRef}
           style={{
-            position: "absolute",
+            position: "fixed",
             zIndex: 30,
-            top: 20,
-            left: 0,
-            width: 210,
+            top: pos ? pos.top : 0,
+            left: pos ? pos.left : 0,
+            visibility: pos ? "visible" : "hidden",
+            width: 232,
+            maxWidth: `calc(100vw - ${2 * TIP_MARGIN}px)`,
+            boxSizing: "border-box",
             background: "#2E2E3D",
             color: "#F5F5FA",
             fontSize: 11.5,

@@ -214,9 +214,9 @@ the fixed-width title left no room, and the overflow was silently clipped by the
 `overflow: hidden` rounding rather than wrapping or erroring — fixed by shortening the tab label
 ("Motion") rather than shrinking the title or kicker, which are both at their canonical spec sizes.
 
-**Five full-viewport gotchas worth checking on any migrated applet** — the first three caught (and
+**Six full-viewport gotchas worth checking on any migrated applet** — the first three caught (and
 fixed) on Taylor Series Explorer, the fourth on Curve Sketching Studio, the fifth on Newton's Method
-Explorer:
+Explorer, the sixth on Partial Derivatives:
 - The **card** itself (the flex child holding the banner *and* the content, not just an inner content
   wrapper) needs its own explicit `max-width: 1200px; margin: 0 auto` — capping only an inner wrapper
   while the outer card is unconstrained lets the gradient banner stretch full-bleed across the page
@@ -259,6 +259,13 @@ Explorer:
   measured fixed vertical overhead — pass it in as a prop rather than hardcoding one value shared by
   every caller, since siblings with less fixed content around the sized element (e.g. a simpler tab
   with no intro/explainer card) need a smaller `Npx` or they'll under-fill and leave dead space below.
+- Any popover, tooltip or dropdown drawn inside the card is clipped by the card's own `overflow: hidden`
+  (the rule that rounds its corners). A `position: absolute` popover anchored to a control near the
+  card's right or bottom edge gets cut off, and nothing errors. On Partial Derivatives every info icon
+  sits in the right-hand panel, so popovers opening rightward were cut off at a 1366px-wide window.
+  Use `position: fixed` instead, placed from the trigger's `getBoundingClientRect()`, clamped inside
+  the window, flipped above when there's no room below, and re-placed on resize and on scroll (capture
+  phase, since `#root` is what scrolls). See `InfoTip` in `partial-derivatives.jsx`.
 
 ## Header pattern
 Every migrated applet's HTML shell loads the shared CSS file, for its full-viewport layout rules,
